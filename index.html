@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" />
+  <title>FillerCoach｜AI 贅字與贅詞偵測剪輯</title>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #090b10;
+      --bg-panel: #11141d;
+      --bg-elevated: #191e2c;
+      --bg-hover: #22293b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --filler: #ff5e3a;
+      --filler-soft: rgba(255, 94, 58, 0.22);
+      --mute: #38bdf8;
+      --mute-soft: rgba(56, 189, 248, 0.18);
+      --cut: #f43f5e;
+      --cut-soft: rgba(244, 63, 94, 0.2);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --header-h: 58px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ========= Top Studio Navbar ========= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+      background: rgba(9, 11, 16, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--filler));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(99, 102, 241, 0.35);
+    }
+    .brand-name {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .engine-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 8px currentColor;
+    }
+    .engine-pill.ready { color: #a7f3d0; border-color: rgba(16, 185, 129, 0.3); }
+    .engine-pill.ready .dot { background: var(--ok); }
+    .engine-pill.error { color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+    .engine-pill.error .dot { background: #f43f5e; }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+    @media (max-width: 600px) {
+      .brand-tag, .btn-label-hide-sm { display: none; }
+      .engine-pill { padding: 5px 9px; font-size: 0.74rem; }
+    }
+
+    /* ========= Local Fallback Notice ========= */
+    #localFallbackBar {
+      display: none;
+      position: relative;
+      z-index: 30;
+      background: rgba(245, 158, 11, 0.12);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      color: #fde68a;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      text-align: center;
+    }
+    #localFallbackBar.show { display: flex; }
+    #localFallbackBar button {
+      background: #f59e0b;
+      color: #111;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* ========= Landing View ========= */
+    #landingView {
+      position: relative;
+      min-height: calc(100dvh - var(--header-h));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 18px 64px;
+      overflow: hidden;
+      background-color: #080a10;
+    }
+    #landingView.hidden { display: none; }
+
+    .landing-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 100%);
+    }
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.55;
+      will-change: transform;
+    }
+    .bg-orb-1 {
+      width: 520px;
+      height: 520px;
+      top: -140px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.45), transparent 70%);
+      animation: orbFloatA 14s ease-in-out infinite alternate;
+    }
+    .bg-orb-2 {
+      width: 480px;
+      height: 480px;
+      bottom: -140px;
+      right: -90px;
+      background: radial-gradient(circle, rgba(255, 94, 58, 0.36), transparent 70%);
+      animation: orbFloatB 16s ease-in-out infinite alternate;
+    }
+    .bg-orb-3 {
+      width: 380px;
+      height: 380px;
+      top: 32%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18), transparent 70%);
+      animation: orbPulse 10s ease-in-out infinite alternate;
+    }
+    @keyframes orbFloatA {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 28px) scale(1.08); }
+    }
+    @keyframes orbFloatB {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-36px, -24px) scale(1.1); }
+    }
+    @keyframes orbPulse {
+      0% { opacity: 0.35; transform: translateX(-50%) scale(0.95); }
+      100% { opacity: 0.65; transform: translateX(-50%) scale(1.12); }
+    }
+    .bg-wave-svg {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: max(1200px, 115vw);
+      height: 320px;
+      opacity: 0.42;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      width: 100%;
+      text-align: center;
+      margin-top: -18px;
+    }
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 5.2vw, 3.05rem);
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, #a5b4fc 0%, #ff8266 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin: 0 auto 32px;
+      max-width: 520px;
+      color: #cbd5e1;
+      font-size: clamp(0.95rem, 2.2vw, 1.06rem);
+      line-height: 1.65;
+    }
+
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed rgba(255, 255, 255, 0.24);
+      border-radius: 20px;
+      background: rgba(15, 19, 29, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 44px 24px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent-hover);
+      background: rgba(99, 102, 241, 0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 28px 70px rgba(99, 102, 241, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .dz-circle {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(255, 94, 58, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+    }
+    .dz-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .dz-sub {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+    }
+    .dz-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.38);
+    }
+
+    /* ========= Studio Workspace ========= */
+    #studioView {
+      display: none;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+    #studioView.active { display: block; }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.52fr) minmax(330px, 0.98fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 980px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Monitor Panel */
+    .monitor-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .file-pill {
+      color: var(--text);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 62%;
+    }
+    .monitor-stage {
+      position: relative;
+      background: #05060a;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .monitor-stage.audio-stage {
+      aspect-ratio: auto;
+      height: 215px;
+      background: radial-gradient(circle at center, #161b2c 0%, #07090f 100%);
+    }
+    #mediaPlayer {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .monitor-stage.audio-stage #mediaPlayer {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+    }
+
+    /* Live Edit Preview HUD Badge */
+    #previewToast {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      pointer-events: none;
+    }
+    #previewToast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #previewToast.mute {
+      background: rgba(14, 165, 233, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+    }
+    #previewToast.cut {
+      background: rgba(244, 63, 94, 0.26);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      color: #fecdd3;
+    }
+
+    /* Audio-only visualizer */
+    .audio-visual {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      padding: 20px;
+    }
+    .monitor-stage.audio-stage .audio-visual { display: flex; }
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 44px;
+    }
+    .eq-bars span {
+      width: 5px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--accent-hover), var(--filler));
+      height: 14px;
+      transition: height 0.15s;
+    }
+    .audio-visual.playing .eq-bars span {
+      animation: eqBounce 0.9s infinite ease-in-out alternate;
+    }
+    .audio-visual.playing .eq-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .audio-visual.playing .eq-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .audio-visual.playing .eq-bars span:nth-child(4) { animation-delay: 0.45s; }
+    .audio-visual.playing .eq-bars span:nth-child(5) { animation-delay: 0.2s; }
+    .audio-visual.playing .eq-bars span:nth-child(6) { animation-delay: 0.35s; }
+    @keyframes eqBounce {
+      0% { height: 10px; }
+      100% { height: 42px; }
+    }
+
+    /* Scanning Overlay */
+    #scanOverlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 11, 16, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 10;
+    }
+    #scanOverlay.active { display: flex; }
+    .scan-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 10px; }
+    .scan-bar-track {
+      width: min(320px, 86%);
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .scan-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--filler));
+      transition: width 0.15s ease;
+    }
+    .scan-meta { font-size: 0.8rem; color: var(--text-dim); }
+
+    /* Studio Transport & Volume Bar */
+    .transport-bar {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .transport-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .t-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .t-btn:hover { background: var(--bg-hover); }
+    .t-btn.play-btn {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+      min-width: 46px;
+    }
+    .t-btn.play-btn:hover { background: var(--accent-hover); }
+    .t-btn.preview-on {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .transport-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .volume-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 10px 0 4px;
+      height: 36px;
+    }
+    .vol-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .vol-btn:hover { background: var(--bg-hover); }
+    #volumeSlider {
+      width: 74px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .timecode {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      color: var(--text);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .timecode span { color: var(--text-muted); }
+
+    /* Compact KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .kpi-cell {
+      padding: 11px 14px;
+      border-right: 1px solid var(--border);
+    }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+    .kpi-value {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .kpi-value.accent-filler { color: var(--filler); }
+    .grade-chip {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* ========= Right Inspector Panel ========= */
+    .inspector-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px 0;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .itab {
+      flex: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      padding: 10px 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .itab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+    .itab-count {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      background: var(--filler-soft);
+      color: #ff9c85;
+    }
+
+    /* Edit Summary Bar inside Inspector */
+    .edit-summary-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(99, 102, 241, 0.09);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: #c7d2fe;
+      flex-wrap: wrap;
+    }
+    .edit-summary-bar.visible { display: flex; }
+    .reset-edits-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-dim);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-edits-btn:hover { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 495px;
+      padding: 12px;
+    }
+    @media (max-width: 980px) {
+      .inspector-body { max-height: 420px; }
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Interactive Filler Edit Card */
+    .filler-card {
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filler-card:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: var(--bg-hover);
+    }
+    .filler-card.selected {
+      border-color: var(--accent-hover);
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.45);
+      background: #1d2336;
+    }
+    .filler-card.active-play {
+      box-shadow: 0 0 0 1.5px var(--filler);
+    }
+    .filler-card.act-mute {
+      border-left: 3px solid var(--mute);
+    }
+    .filler-card.act-cut {
+      border-left: 3px solid var(--cut);
+      opacity: 0.86;
+    }
+
+    .fc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fc-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .fc-idx {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--filler-soft);
+      color: #ff947a;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .filler-card.act-mute .fc-idx { background: var(--mute-soft); color: #7dd3fc; }
+    .filler-card.act-cut .fc-idx { background: var(--cut-soft); color: #fda4af; }
+
+    .fc-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .filler-card.act-cut .fc-time {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+    .fc-sub {
+      font-size: 0.73rem;
+      color: var(--text-dim);
+      margin-top: 1px;
+    }
+
+    /* Segmented Keep / Mute / Cut Buttons */
+    .action-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 9px;
+    }
+    .act-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-dim);
+      height: 31px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .act-btn:hover { background: rgba(255, 255, 255, 0.09); color: var(--text); }
+    .act-btn.on-keep {
+      background: rgba(255, 94, 58, 0.2);
+      border-color: rgba(255, 94, 58, 0.55);
+      color: #ffad99;
+    }
+    .act-btn.on-mute {
+      background: var(--mute-soft);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #7dd3fc;
+    }
+    .act-btn.on-cut {
+      background: var(--cut-soft);
+      border-color: rgba(244, 63, 94, 0.6);
+      color: #fda4af;
+    }
+
+    /* Expandable Fine-Tune Panel inside Selected Card */
+    .trim-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+    .filler-card.selected .trim-box { display: block; }
+    .trim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+    .trim-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text);
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .step-btn:hover { background: var(--bg-hover); }
+    .trim-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+      min-width: 56px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .trim-footer {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .trim-footer button {
+      flex: 1;
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
+      height: 30px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .trim-footer button.secondary {
+      flex: 0.65;
+      background: transparent;
+      color: var(--text-dim);
+    }
+    .trim-footer button:hover { filter: brightness(1.15); }
+
+    .empty-msg {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .chart-wrap {
+      height: 230px;
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .stats-note {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      background: var(--bg-elevated);
+      border-radius: 9px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      line-height: 1.6;
+    }
+
+    /* ========= Bottom Full-Width Waveform Timeline Dock ========= */
+    .timeline-dock {
+      margin-top: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px 14px;
+    }
+    .dock-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dock-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+    .legend-dot i {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Quick Edit Bar when a Waveform Block is Selected */
+    #quickEditBar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #171c2b;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      font-size: 0.8rem;
+    }
+    #quickEditBar.show { display: flex; }
+    .qe-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .qe-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .qe-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qe-btn.on-keep { background: rgba(255, 94, 58, 0.22); border-color: var(--filler); color: #ffad99; }
+    .qe-btn.on-mute { background: var(--mute-soft); border-color: var(--mute); color: #7dd3fc; }
+    .qe-btn.on-cut { background: var(--cut-soft); border-color: var(--cut); color: #fda4af; }
+    .qe-btn.try-btn { background: var(--accent); border-color: transparent; color: #fff; }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .zoom-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .zoom-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .timeline-scroll {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      background: #0b0e15;
+      border: 1px solid var(--border);
+      touch-action: pan-x;
+    }
+    .timeline-inner {
+      position: relative;
+      height: 124px;
+      min-width: 100%;
+    }
+    #timelineCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    #timelineTooltip {
+      position: absolute;
+      top: 8px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+      white-space: nowrap;
+      display: none;
+      z-index: 6;
+    }
+
+    /* ========= Slide-over Advanced Settings Drawer ========= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(380px, 92vw);
+      height: 100%;
+      background: #10131c;
+      border-left: 1px solid var(--border-strong);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-head h2 { margin: 0; font-size: 1.05rem; }
+
+    .setting-block {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .setting-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .setting-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #a5b4fc;
+      font-size: 0.82rem;
+    }
+    .setting-block input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .setting-desc {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.48;
+    }
+
+    /* Mobile spacing polish */
+    @media (max-width: 600px) {
+      .kpi-cell { padding: 10px 8px; }
+      .kpi-value { font-size: 1.04rem; }
+      .transport-bar { padding: 10px; gap: 8px; }
+      .t-btn { height: 40px; padding: 0 9px; font-size: 0.8rem; }
+      .volume-control { height: 40px; }
+      #volumeSlider { width: 58px; }
+      .timeline-inner { height: 112px; }
+      .dropzone { padding: 34px 18px; }
+      .act-btn { height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden File Inputs -->
+  <input type="file" id="mediaInput" accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.wav,.mp3,.m4a,.aac,.ogg" style="display:none;" />
+  <input type="file" id="localModelInput" accept=".onnx" style="display:none;" />
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">FC</div>
+      <div class="brand-name">FillerCoach</div>
+      <span class="brand-tag">Studio</span>
+    </div>
+
+    <div class="topbar-right">
+      <div id="enginePill" class="engine-pill">
+        <span class="dot"></span>
+        <span id="engineText">載入中...</span>
+      </div>
+      <button id="changeFileBtn" class="icon-btn" style="display:none;">
+        <span>＋</span><span class="btn-label-hide-sm">更換影片／音檔</span>
+      </button>
+      <button id="openSettingsBtn" class="icon-btn" aria-label="進階設定">
+        <span>⚙</span><span class="btn-label-hide-sm">進階設定</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Only appears if opened directly via file:// -->
+  <div id="localFallbackBar">
+    <span id="localFallbackMsg">本機雙擊開啟時瀏覽器會限制自動讀取同資料夾的模型檔（放上網路後會自動載入）。</span>
+    <button id="pickLocalModelBtn">手動載入本機 filler_model.onnx 測試</button>
+  </div>
+
+  <!-- Landing View -->
+  <main id="landingView">
+    <div class="landing-bg" aria-hidden="true">
+      <div class="bg-grid"></div>
+      <div class="bg-orb bg-orb-1"></div>
+      <div class="bg-orb bg-orb-2"></div>
+      <div class="bg-orb bg-orb-3"></div>
+      <svg class="bg-wave-svg" viewBox="0 0 1440 320" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="waveGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6366f1" stop-opacity="0" />
+            <stop offset="28%" stop-color="#6366f1" stop-opacity="0.7" />
+            <stop offset="68%" stop-color="#ff5e3a" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#ff5e3a" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="waveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+            <stop offset="50%" stop-color="#818cf8" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M0 170 C 160 110, 260 230, 420 165 C 580 100, 680 250, 840 160 C 1000 70, 1140 225, 1300 155 C 1365 128, 1405 145, 1440 160"
+              stroke="url(#waveGrad1)" stroke-width="2.2" />
+        <path d="M0 190 C 180 245, 310 115, 490 185 C 670 255, 790 105, 970 180 C 1150 255, 1280 120, 1440 175"
+              stroke="url(#waveGrad2)" stroke-width="1.6" />
+        <path d="M0 150 C 210 190, 360 125, 560 165 C 760 205, 920 115, 1120 168 C 1270 205, 1360 150, 1440 158"
+              stroke="url(#waveGrad1)" stroke-width="1" stroke-opacity="0.45" />
+      </svg>
+    </div>
+
+    <div class="hero">
+      <h1>自動找出並處理影片中的<br /><span>贅字與贅詞</span></h1>
+      <p>上傳影片或錄音檔，系統會自動標記「嗯、啊、那個、就是」等贅字與贅詞，並讓你逐一選擇消音或剪掉。</p>
+
+      <div id="dropzone" class="dropzone" role="button" tabindex="0">
+        <div class="dz-circle">🎬</div>
+        <div class="dz-title">拖曳影片或音檔到此處，或點擊選擇檔案</div>
+        <div class="dz-sub">支援 MP4、MOV、WebM、M4A、AAC、MP3、WAV</div>
+        <div class="dz-cta">選擇檔案開始分析</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Studio Workspace -->
+  <main id="studioView">
+    <div class="studio-grid">
+      <!-- Left: Monitor & Transport -->
+      <section class="panel">
+        <div class="monitor-head">
+          <span id="fileNameLabel" class="file-pill">未選擇檔案</span>
+          <button id="exportCsvBtn" class="icon-btn" style="height:30px;font-size:0.76rem;display:none;">⬇ 匯出時間表</button>
+        </div>
+
+        <div id="monitorStage" class="monitor-stage">
+          <video id="mediaPlayer" playsinline webkit-playsinline preload="metadata"></video>
+
+          <!-- Live Preview Feedback HUD -->
+          <div id="previewToast"></div>
+
+          <!-- Audio-only visualizer -->
+          <div id="audioVisual" class="audio-visual">
+            <div class="eq-bars">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div style="font-weight:700;font-size:0.95rem;" id="audioTitle">純音訊模式</div>
+            <div style="font-size:0.78rem;color:var(--text-dim);">點擊下方波形或右側清單即可跳轉試聽與修改</div>
+          </div>
+
+          <!-- Scanning Progress Overlay -->
+          <div id="scanOverlay">
+            <div class="scan-title" id="scanStageText">正在準備掃描...</div>
+            <div class="scan-bar-track">
+              <div class="scan-bar-fill" id="scanBarFill"></div>
+            </div>
+            <div class="scan-meta" id="scanPctText">0%</div>
+          </div>
+        </div>
+
+        <!-- Transport Controls -->
+        <div class="transport-bar">
+          <div class="transport-group">
+            <button id="skipBackBtn" class="t-btn" title="倒退 5 秒（鍵盤 ←）">↺ 5s</button>
+            <button id="playPauseBtn" class="t-btn play-btn" title="播放 / 暫停（鍵盤 Space）">▶</button>
+            <button id="skipFwdBtn" class="t-btn" title="快轉 5 秒（鍵盤 →）">5s ↻</button>
+            <button id="speedBtn" class="t-btn" title="切換播放倍速">1.0x</button>
+            <button id="previewToggleBtn" class="t-btn preview-on" title="切換聽原版或即時預覽消音／剪掉效果">✨ 預覽修改</button>
+          </div>
+
+          <div class="transport-right">
+            <div class="volume-control" title="調整音量">
+              <button id="muteBtn" class="vol-btn" aria-label="靜音切換">🔊</button>
+              <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="1" aria-label="音量大小" />
+            </div>
+            <div class="timecode">
+              <strong id="curTimeText">00:00.0</strong> <span>/ <span id="durTimeText">00:00.0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <div class="kpi-label">剩餘贅字／總數</div>
+            <div class="kpi-value accent-filler" id="kpiTotal">-</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">每分鐘頻率 (FPM)</div>
+            <div class="kpi-value" id="kpiFpm">-</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">已處理進度</div>
+            <div class="kpi-value" id="kpiEdited">0 處</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Inspector List & Diagnostics -->
+      <section class="panel">
+        <div class="inspector-tabs">
+          <button class="itab active" data-pane="listPane">
+            ✂️ 贅字修改清單 <span id="listCountBadge" class="itab-count">0</span>
+          </button>
+          <button class="itab" data-pane="statsPane">
+            📊 分布統計
+          </button>
+        </div>
+
+        <!-- Active Edits Summary Bar -->
+        <div id="editSummaryBar" class="edit-summary-bar">
+          <span id="editSummaryText">已選擇修改：0 處</span>
+          <button id="resetAllEditsBtn" class="reset-edits-btn">全部恢復保留</button>
+        </div>
+
+        <div class="inspector-body">
+          <!-- Tab 1: Editable Filler List -->
+          <div id="listPane" class="tab-pane active">
+            <div id="fillerList">
+              <div class="empty-msg">分析完成後，所有贅字與贅詞會列於此處，可逐一選擇「消音」或「剪掉」並即時試聽。</div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Hotspot Diagnostics -->
+          <div id="statsPane" class="tab-pane">
+            <div class="chart-wrap">
+              <canvas id="hotspotChart"></canvas>
+            </div>
+            <div id="statsSummaryBox" class="stats-note">
+              尚無統計資料。完成掃描後，點擊長條圖任一區段可直接跳轉至該段落。
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Full-Width Interactive Waveform Dock -->
+    <section class="timeline-dock">
+      <div class="dock-header">
+        <div class="dock-title">
+          <span>波形時間軸</span>
+          <span class="legend-dot"><i style="background:var(--filler);"></i>保留</span>
+          <span class="legend-dot"><i style="background:var(--mute);"></i>消音</span>
+          <span class="legend-dot"><i style="background:var(--cut);"></i>剪掉</span>
+        </div>
+        <div class="zoom-group" aria-label="時間軸縮放">
+          <button class="zoom-btn active" data-zoom="1">1x</button>
+          <button class="zoom-btn" data-zoom="2">2x</button>
+          <button class="zoom-btn" data-zoom="4">4x</button>
+        </div>
+      </div>
+
+      <!-- Quick Edit Toolbar when user clicks a filler block -->
+      <div id="quickEditBar">
+        <div class="qe-info">
+          <span id="qeLabel">#1 00:00.0 – 00:00.0</span>
+        </div>
+        <div class="qe-actions">
+          <button class="qe-btn" data-qe="keep">保留</button>
+          <button class="qe-btn" data-qe="mute">🔇 消音</button>
+          <button class="qe-btn" data-qe="cut">✂️ 剪掉</button>
+          <button id="qeTryBtn" class="qe-btn try-btn">▶ 試聽這段</button>
+          <button id="qeCloseBtn" class="qe-btn" aria-label="取消選取">✕</button>
+        </div>
+      </div>
+
+      <div id="timelineScroll" class="timeline-scroll">
+        <div id="timelineInner" class="timeline-inner">
+          <canvas id="timelineCanvas"></canvas>
+          <div id="timelineTooltip">00:00.0</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Plain-Language Advanced Settings Drawer -->
+  <div id="settingsBackdrop" class="drawer-backdrop">
+    <aside class="drawer" role="dialog" aria-label="進階設定">
+      <div class="drawer-head">
+        <h2>⚙ 進階設定</h2>
+        <button id="closeSettingsBtn" class="icon-btn" style="height:32px;">✕ 關閉</button>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">
+          <span>偵測嚴格度</span>
+          <span id="valThreshold" class="setting-val">標準 (65%)</span>
+        </div>
+        <input type="range" id="sliderThreshold" min="0.35" max="0.95" step="0.01" value="0.65" />
+        <div class="setting-desc">往右拉比較嚴格，只抓非常明顯的贅字；往左拉抓得比較細，連輕微停頓也會標出來。</div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">
+          <span>過濾短雜音</span>
+          <span id="valMinHits" class="setting-val">標準</span>
+        </div>
+        <input type="range" id="sliderMinHits" min="1" max="4" step="1" value="2" />
+        <div class="setting-desc">用來濾掉笑聲、換氣或瞬間氣音。如果笑聲常被誤抓成贅字，往右調高一級即可。</div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">
+          <span>忽略小聲背景音</span>
+          <span id="valMinRms" class="setting-val">標準</span>
+        </div>
+        <input type="range" id="sliderMinRms" min="0.002" max="0.040" step="0.002" value="0.012" />
+        <div class="setting-desc">跳過沒講話時的冷氣聲或環境雜音。如果影片收音比較小聲，往左調低一點。</div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">
+          <span>連在一起算同一段</span>
+          <span id="valMergeGap" class="setting-val">0.6 秒</span>
+        </div>
+        <input type="range" id="sliderMergeGap" min="0.2" max="1.5" step="0.1" value="0.6" />
+        <div class="setting-desc">拖長音「嗯——」或連續卡詞時，間隔小於這個秒數會合併成同一段，方便一次處理。</div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">
+          <span>回放提早秒數</span>
+          <span id="valPreroll" class="setting-val">0.5 秒</span>
+        </div>
+        <input type="range" id="sliderPreroll" min="0.0" max="2.0" step="0.1" value="0.5" />
+        <div class="setting-desc">點擊贅字標記時，往前多播放這段時間，方便聽清楚前後句。</div>
+      </div>
+
+      <button id="resetSettingsBtn" class="icon-btn" style="justify-content:center;">↺ 恢復預設值</button>
+    </aside>
+  </div>
+
+  <script>
+    // ========= 1. ONNX Runtime Web 設定 =========
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+    ort.env.wasm.numThreads = 1;
+
+    const MODEL_URL = './filler_model.onnx';
+    const SR = 16000;
+    const WIN_SAMPLES = 16000;
+    const HOP_SEC = 0.25;
+    const HOP_SAMPLES = Math.round(SR * HOP_SEC);
+    const BATCH_SIZE = 16;
+    const SKIP_SEC = 5;
+
+    const DEFAULTS = {
+      threshold: 0.65,
+      minHits: 2,
+      minRms: 0.012,
+      mergeGap: 0.6,
+      preroll: 0.5,
+    };
+
+    const state = {
+      session: null,
+      modelReadyPromise: null,
+      mediaFile: null,
+      mediaUrl: null,
+      isAudioOnly: false,
+      duration: 0,
+      waveformPeaks: [],
+      rawFrames: [],
+      events: [],             // { id, origStart, origEnd, startTime, endTime, peakTime, peakProb, hitCount, action }
+      selectedEventId: null,
+      previewEdits: true,     // 即時預覽消音與剪掉
+      userMuted: false,
+      userVolume: 1.0,
+      lastVolume: 1.0,
+      autoMutedByPreview: false,
+      lastCutJumpAt: 0,
+      toastTimer: null,
+      rafId: null,
+      zoom: 1,
+      speedIdx: 0,
+      speeds: [1.0, 1.25, 1.5, 0.75],
+      isAnalyzing: false,
+      hotspotChart: null,
+      ...DEFAULTS,
+    };
+
+    const el = {
+      mediaInput: document.getElementById('mediaInput'),
+      localModelInput: document.getElementById('localModelInput'),
+      enginePill: document.getElementById('enginePill'),
+      engineText: document.getElementById('engineText'),
+      changeFileBtn: document.getElementById('changeFileBtn'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      localFallbackBar: document.getElementById('localFallbackBar'),
+      localFallbackMsg: document.getElementById('localFallbackMsg'),
+      pickLocalModelBtn: document.getElementById('pickLocalModelBtn'),
+      landingView: document.getElementById('landingView'),
+      dropzone: document.getElementById('dropzone'),
+      studioView: document.getElementById('studioView'),
+      fileNameLabel: document.getElementById('fileNameLabel'),
+      exportCsvBtn: document.getElementById('exportCsvBtn'),
+      monitorStage: document.getElementById('monitorStage'),
+      mediaPlayer: document.getElementById('mediaPlayer'),
+      previewToast: document.getElementById('previewToast'),
+      audioVisual: document.getElementById('audioVisual'),
+      audioTitle: document.getElementById('audioTitle'),
+      scanOverlay: document.getElementById('scanOverlay'),
+      scanStageText: document.getElementById('scanStageText'),
+      scanBarFill: document.getElementById('scanBarFill'),
+      scanPctText: document.getElementById('scanPctText'),
+      skipBackBtn: document.getElementById('skipBackBtn'),
+      playPauseBtn: document.getElementById('playPauseBtn'),
+      skipFwdBtn: document.getElementById('skipFwdBtn'),
+      speedBtn: document.getElementById('speedBtn'),
+      previewToggleBtn: document.getElementById('previewToggleBtn'),
+      muteBtn: document.getElementById('muteBtn'),
+      volumeSlider: document.getElementById('volumeSlider'),
+      curTimeText: document.getElementById('curTimeText'),
+      durTimeText: document.getElementById('durTimeText'),
+      kpiTotal: document.getElementById('kpiTotal'),
+      kpiFpm: document.getElementById('kpiFpm'),
+      kpiEdited: document.getElementById('kpiEdited'),
+      listCountBadge: document.getElementById('listCountBadge'),
+      editSummaryBar: document.getElementById('editSummaryBar'),
+      editSummaryText: document.getElementById('editSummaryText'),
+      resetAllEditsBtn: document.getElementById('resetAllEditsBtn'),
+      fillerList: document.getElementById('fillerList'),
+      statsSummaryBox: document.getElementById('statsSummaryBox'),
+      quickEditBar: document.getElementById('quickEditBar'),
+      qeLabel: document.getElementById('qeLabel'),
+      qeTryBtn: document.getElementById('qeTryBtn'),
+      qeCloseBtn: document.getElementById('qeCloseBtn'),
+      timelineScroll: document.getElementById('timelineScroll'),
+      timelineInner: document.getElementById('timelineInner'),
+      timelineCanvas: document.getElementById('timelineCanvas'),
+      timelineTooltip: document.getElementById('timelineTooltip'),
+      settingsBackdrop: document.getElementById('settingsBackdrop'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+      sliderThreshold: document.getElementById('sliderThreshold'),
+      valThreshold: document.getElementById('valThreshold'),
+      sliderMinHits: document.getElementById('sliderMinHits'),
+      valMinHits: document.getElementById('valMinHits'),
+      sliderMinRms: document.getElementById('sliderMinRms'),
+      valMinRms: document.getElementById('valMinRms'),
+      sliderMergeGap: document.getElementById('sliderMergeGap'),
+      valMergeGap: document.getElementById('valMergeGap'),
+      sliderPreroll: document.getElementById('sliderPreroll'),
+      valPreroll: document.getElementById('valPreroll'),
+    };
+
+    // ========= 2. 工具函式 =========
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
+    }
+
+    function fmtShort(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setEngineStatus(cls, text) {
+      el.enginePill.className = `engine-pill ${cls}`;
+      el.engineText.textContent = text;
+    }
+
+    function setScanOverlay(active, text = '', pct = 0) {
+      el.scanOverlay.classList.toggle('active', active);
+      if (active) {
+        el.scanStageText.textContent = text;
+        const p = Math.min(100, Math.max(0, Math.round(pct)));
+        el.scanBarFill.style.width = `${p}%`;
+        el.scanPctText.textContent = `${p}%`;
+      }
+    }
+
+    function showPreviewToast(type, text, durationMs = 900) {
+      el.previewToast.className = `show ${type}`;
+      el.previewToast.textContent = text;
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        el.previewToast.classList.remove('show');
+      }, durationMs);
+    }
+
+    function applyEffectiveAudioState() {
+      el.mediaPlayer.volume = state.userVolume;
+      el.mediaPlayer.muted = state.userMuted || state.autoMutedByPreview;
+    }
+
+    // ========= 3. 全自動背景載入模型 =========
+    async function initSessionFromBuffer(arrayBuffer) {
+      setEngineStatus('', '準備中...');
+      state.session = await ort.InferenceSession.create(arrayBuffer, {
+        executionProviders: ['wasm'],
+      });
+      setEngineStatus('ready', '系統就緒');
+      el.localFallbackBar.classList.remove('show');
+      return state.session;
+    }
+
+    async function autoLoadModel() {
+      try {
+        setEngineStatus('', '載入中...');
+        const res = await fetch(MODEL_URL, { cache: 'default' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        await initSessionFromBuffer(buf);
+      } catch (err) {
+        console.warn('自動載入模型未成功：', err);
+        setEngineStatus('error', '等待本機模型');
+        if (window.location.protocol === 'file:') {
+          el.localFallbackMsg.textContent =
+            '本機直接雙擊開啟 HTML 時，瀏覽器會限制自動讀取同資料夾的 filler_model.onnx（放上網路後會自動載入）。';
+        } else {
+          el.localFallbackMsg.textContent =
+            '找不到同目錄下的 filler_model.onnx，請確認模型檔與 index.html 放在一起，或暫時手動選取測試。';
+        }
+        el.localFallbackBar.classList.add('show');
+      }
+    }
+
+    el.pickLocalModelBtn.addEventListener('click', () => el.localModelInput.click());
+    el.localModelInput.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const buf = await f.arrayBuffer();
+        await initSessionFromBuffer(buf);
+        if (state.mediaFile && state.rawFrames.length === 0 && !state.isAnalyzing) {
+          runAnalysis();
+        }
+      } catch (err) {
+        alert(`模型載入失敗：${err.message}`);
+      }
+    });
+
+    // ========= 4. 媒體選取與拖曳 =========
+    function handleMediaFile(file) {
+      if (!file) return;
+      state.mediaFile = file;
+      if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
+      state.mediaUrl = URL.createObjectURL(file);
+
+      state.isAudioOnly =
+        file.type.startsWith('audio/') ||
+        /\.(wav|mp3|m4a|aac|ogg|flac)$/i.test(file.name);
+
+      el.monitorStage.classList.toggle('audio-stage', state.isAudioOnly);
+      el.fileNameLabel.textContent = file.name;
+      el.audioTitle.textContent = file.name;
+      el.mediaPlayer.src = state.mediaUrl;
+      el.mediaPlayer.load();
+
+      el.landingView.classList.add('hidden');
+      el.studioView.classList.add('active');
+      el.changeFileBtn.style.display = 'inline-flex';
+      el.exportCsvBtn.style.display = 'none';
+
+      state.rawFrames = [];
+      state.events = [];
+      state.selectedEventId = null;
+      state.waveformPeaks = [];
+      state.duration = 0;
+      state.autoMutedByPreview = false;
+      applyEffectiveAudioState();
+      el.playPauseBtn.textContent = '▶';
+      el.audioVisual.classList.remove('playing');
+      updateQuickEditBar();
+      resizeAndDrawTimeline();
+
+      runAnalysis();
+    }
+
+    el.dropzone.addEventListener('click', () => el.mediaInput.click());
+    el.dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') el.mediaInput.click();
+    });
+    el.changeFileBtn.addEventListener('click', () => el.mediaInput.click());
+    el.mediaInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleMediaFile(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+
+    el.dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      el.dropzone.classList.add('dragover');
+    });
+    el.dropzone.addEventListener('dragleave', () => el.dropzone.classList.remove('dragover'));
+    el.dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleMediaFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // ========= 5. 跨瀏覽器 16kHz 音軌抽取 =========
+    function decodeAudioCompat(ctx, arrayBuffer) {
+      return new Promise((resolve, reject) => {
+        const res = ctx.decodeAudioData(arrayBuffer, resolve, reject);
+        if (res && typeof res.then === 'function') res.then(resolve).catch(reject);
+      });
+    }
+
+    async function extract16kMonoPCM(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+
+      const decodeCtx = new AudioCtx();
+      let decoded;
+      try {
+        decoded = await decodeAudioCompat(decodeCtx, arrayBuffer);
+      } finally {
+        if (decodeCtx.close) decodeCtx.close().catch(() => {});
+      }
+
+      const duration = decoded.duration;
+      const targetLen = Math.max(WIN_SAMPLES, Math.ceil(duration * SR));
+      const offlineCtx = new OfflineCtx(1, targetLen, SR);
+      const source = offlineCtx.createBufferSource();
+      source.buffer = decoded;
+      source.connect(offlineCtx.destination);
+      source.start(0);
+
+      const rendered = await new Promise((resolve, reject) => {
+        offlineCtx.oncomplete = (e) => resolve(e.renderedBuffer);
+        try {
+          const p = offlineCtx.startRendering();
+          if (p && typeof p.then === 'function') p.then(resolve).catch(reject);
+        } catch (err) {
+          reject(err);
+        }
+      });
+
+      return { pcm: rendered.getChannelData(0), duration };
+    }
+
+    function computeWaveformPeaks(pcm, bins = 1000) {
+      const peaks = new Float32Array(bins);
+      const step = Math.max(1, Math.floor(pcm.length / bins));
+      for (let i = 0; i < bins; i++) {
+        let maxAbs = 0;
+        const start = i * step;
+        const end = Math.min(pcm.length, start + step);
+        for (let j = start; j < end; j += 4) {
+          const v = Math.abs(pcm[j]);
+          if (v > maxAbs) maxAbs = v;
+        }
+        peaks[i] = maxAbs;
+      }
+      return peaks;
+    }
+
+    // ========= 6. 執行批次 ONNX 推論 =========
+    async function runAnalysis() {
+      if (!state.mediaFile || state.isAnalyzing) return;
+      state.isAnalyzing = true;
+
+      try {
+        if (!state.session && state.modelReadyPromise) {
+          setScanOverlay(true, '正在等待系統載入...', 5);
+          await state.modelReadyPromise;
+        }
+        if (!state.session) {
+          setScanOverlay(true, '請先載入上方本機 filler_model.onnx 後將自動開始分析', 0);
+          state.isAnalyzing = false;
+          return;
+        }
+
+        setScanOverlay(true, '步驟 1/2：讀取音軌與繪製波形...', 12);
+        await new Promise((r) => setTimeout(r, 30));
+
+        const { pcm, duration } = await extract16kMonoPCM(state.mediaFile);
+        state.duration = duration;
+        el.durTimeText.textContent = fmtTime(duration);
+        state.waveformPeaks = computeWaveformPeaks(pcm, 1000);
+        resizeAndDrawTimeline();
+
+        const starts = [];
+        for (let s = 0; s <= pcm.length - WIN_SAMPLES; s += HOP_SAMPLES) {
+          starts.push(s);
+        }
+        if (starts.length === 0) starts.push(0);
+
+        const inputName = state.session.inputNames[0] || 'audio_1sec';
+        const outputName = state.session.outputNames[0] || 'probs';
+        const totalWindows = starts.length;
+        const frames = [];
+
+        setScanOverlay(true, `步驟 2/2：掃描贅字與贅詞中（共 ${totalWindows} 段）...`, 20);
+
+        for (let i = 0; i < totalWindows; i += BATCH_SIZE) {
+          const batchStarts = starts.slice(i, i + BATCH_SIZE);
+          const bs = batchStarts.length;
+          const batchData = new Float32Array(bs * WIN_SAMPLES);
+          const batchRms = new Float32Array(bs);
+
+          for (let b = 0; b < bs; b++) {
+            const s = batchStarts[b];
+            const slice = pcm.subarray(s, Math.min(pcm.length, s + WIN_SAMPLES));
+            batchData.set(slice, b * WIN_SAMPLES);
+
+            let sumSq = 0;
+            let count = 0;
+            for (let k = 0; k < slice.length; k += 4) {
+              sumSq += slice[k] * slice[k];
+              count++;
+            }
+            batchRms[b] = count ? Math.sqrt(sumSq / count) : 0;
+          }
+
+          const tensor = new ort.Tensor('float32', batchData, [bs, WIN_SAMPLES]);
+          const results = await state.session.run({ [inputName]: tensor });
+          const outProbs = results[outputName].data;
+
+          for (let b = 0; b < bs; b++) {
+            const s = batchStarts[b];
+            const base = b * 4;
+            const p0 = outProbs[base];
+            const p1 = outProbs[base + 1];
+            const p2 = outProbs[base + 2];
+            const p3 = outProbs[base + 3];
+
+            frames.push({
+              start: s / SR,
+              end: (s + WIN_SAMPLES) / SR,
+              center: (s + WIN_SAMPLES / 2) / SR,
+              probs: [p0, p1, p2, p3],
+              pFiller: p2 + p3,
+              rms: batchRms[b],
+            });
+          }
+
+          const pct = 20 + ((i + bs) / totalWindows) * 80;
+          setScanOverlay(
+            true,
+            `步驟 2/2：掃描贅字與贅詞中 (${Math.min(i + bs, totalWindows)} / ${totalWindows})...`,
+            pct
+          );
+          await new Promise((r) => setTimeout(r, 0));
+        }
+
+        state.rawFrames = frames;
+        el.exportCsvBtn.style.display = 'inline-flex';
+        recomputeAndRender(false);
+        setScanOverlay(false);
+      } catch (err) {
+        console.error(err);
+        setScanOverlay(false);
+        alert(`音軌解碼或分析失敗：${err.message}\n\n提示：請確認檔案內含有聲音軌道，若在手機上使用請優先選取 MP4 / M4A / WAV 檔案。`);
+      } finally {
+        state.isAnalyzing = false;
+      }
+    }
+
+    // ========= 7. 合併事件 + 保留既有手動編輯 =========
+    function extractUnifiedEvents(preserveEdits = true) {
+      const prevEvents = preserveEdits ? state.events : [];
+      const th = state.threshold;
+      const minRms = state.minRms;
+      const gap = state.mergeGap;
+      const minHits = state.minHits;
+      const dur = state.duration || 0;
+
+      const hits = [];
+      for (const f of state.rawFrames) {
+        if (f.rms < minRms) continue;
+        const pFiller = f.pFiller;
+        if (pFiller >= th && pFiller >= f.probs[0] && pFiller >= f.probs[1]) {
+          hits.push({ time: f.center, prob: pFiller });
+        }
+      }
+
+      const merged = [];
+      for (const h of hits) {
+        const last = merged[merged.length - 1];
+        if (last && (h.time - last.rawEnd) <= gap) {
+          last.rawEnd = h.time;
+          last.hitCount += 1;
+          if (h.prob > last.peakProb) {
+            last.peakProb = h.prob;
+            last.peakTime = h.time;
+          }
+        } else {
+          merged.push({
+            rawStart: h.time,
+            rawEnd: h.time,
+            peakTime: h.time,
+            peakProb: h.prob,
+            hitCount: 1,
+          });
+        }
+      }
+
+      return merged
+        .filter((ev) => ev.hitCount >= minHits)
+        .map((ev, idx) => {
+          const origStart = Math.max(0, ev.rawStart - 0.30);
+          const origEnd = Math.min(dur, ev.rawEnd + 0.30);
+          // 若調整進階滑桿時與先前同位置重疊，盡量保留使用者已選的動作與微調秒數
+          const matched = prevEvents.find((p) => Math.abs(p.peakTime - ev.peakTime) <= 0.45);
+          return {
+            id: idx + 1,
+            origStart,
+            origEnd,
+            startTime: matched ? Math.max(0, Math.min(dur, matched.startTime)) : origStart,
+            endTime: matched ? Math.max(0, Math.min(dur, matched.endTime)) : origEnd,
+            peakTime: ev.peakTime,
+            peakProb: ev.peakProb,
+            hitCount: ev.hitCount,
+            action: matched ? matched.action : 'keep', // 'keep' | 'mute' | 'cut'
+          };
+        });
+    }
+
+    function recomputeAndRender(preserveEdits = true) {
+      state.events = extractUnifiedEvents(preserveEdits);
+      if (state.selectedEventId && !state.events.some((e) => e.id === state.selectedEventId)) {
+        state.selectedEventId = null;
+      }
+      refreshAllUI();
+    }
+
+    function refreshAllUI() {
+      renderKPIs();
+      renderEditSummary();
+      renderFillerList();
+      renderHotspotChart();
+      updateQuickEditBar();
+      drawTimeline();
+    }
+
+    // ========= 8. 單點修改操作（保留 / 消音 / 剪掉 / 微調範圍） =========
+    function getEventById(id) {
+      return state.events.find((e) => e.id === id) || null;
+    }
+
+    function selectEvent(id, scrollCardIntoView = false) {
+      state.selectedEventId = id;
+      renderFillerList();
+      updateQuickEditBar();
+      drawTimeline();
+      if (scrollCardIntoView && id !== null) {
+        const card = el.fillerList.querySelector(`.filler-card[data-id="${id}"]`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function setEventAction(id, action) {
+      const ev = getEventById(id);
+      if (!ev) return;
+      ev.action = action;
+      state.selectedEventId = id;
+      refreshAllUI();
+    }
+
+    function adjustEventBound(id, which, delta) {
+      const ev = getEventById(id);
+      if (!ev) return;
+      const dur = state.duration || el.mediaPlayer.duration || 0;
+      const minLen = 0.15;
+      if (which === 'start') {
+        ev.startTime = Math.max(0, Math.min(ev.endTime - minLen, +(ev.startTime + delta).toFixed(2)));
+      } else {
+        ev.endTime = Math.min(dur, Math.max(ev.startTime + minLen, +(ev.endTime + delta).toFixed(2)));
+      }
+      refreshAllUI();
+    }
+
+    function resetEventBounds(id) {
+      const ev = getEventById(id);
+      if (!ev) return;
+      ev.startTime = ev.origStart;
+      ev.endTime = ev.origEnd;
+      refreshAllUI();
+    }
+
+    function auditionEvent(id) {
+      const ev = getEventById(id);
+      if (!ev) return;
+      // 試聽此段修改效果：自動開啟預覽模式，從起點前 1 秒開始播放
+      if (!state.previewEdits) {
+        state.previewEdits = true;
+        updatePreviewToggleUI();
+      }
+      const lead = ev.action === 'keep' ? state.preroll : 1.0;
+      seekAndPlay(Math.max(0, ev.startTime - lead));
+    }
+
+    // ========= 9. KPI、編輯統計、清單與圖表 =========
+    function renderKPIs() {
+      const total = state.events.length;
+      const cutCnt = state.events.filter((e) => e.action === 'cut').length;
+      const muteCnt = state.events.filter((e) => e.action === 'mute').length;
+      const editedCnt = cutCnt + muteCnt;
+      const remaining = total - editedCnt;
+
+      const mins = Math.max(state.duration / 60, 0.01);
+      const fpm = remaining / mins;
+
+      el.kpiTotal.textContent = `${remaining} / ${total} 處`;
+      el.kpiFpm.textContent = `${fpm.toFixed(1)}`;
+      el.listCountBadge.textContent = total;
+
+      if (editedCnt > 0) {
+        el.kpiEdited.innerHTML = `<span style="color:#6ee7b7;">${editedCnt} 處</span>`;
+      } else {
+        el.kpiEdited.textContent = '0 處';
+      }
+    }
+
+    function renderEditSummary() {
+      const cuts = state.events.filter((e) => e.action === 'cut');
+      const mutes = state.events.filter((e) => e.action === 'mute');
+      const editedCnt = cuts.length + mutes.length;
+
+      if (editedCnt === 0) {
+        el.editSummaryBar.classList.remove('visible');
+        return;
+      }
+
+      const cutSec = cuts.reduce((sum, e) => sum + Math.max(0, e.endTime - e.startTime), 0);
+      const parts = [];
+      if (cuts.length) parts.push(`✂️ 剪掉 ${cuts.length} 處（省 ${cutSec.toFixed(1)} 秒）`);
+      if (mutes.length) parts.push(`🔇 消音 ${mutes.length} 處`);
+      el.editSummaryText.textContent = parts.join('・');
+      el.editSummaryBar.classList.add('visible');
+    }
+
+    function renderFillerList() {
+      if (state.events.length === 0) {
+        el.fillerList.innerHTML = `<div class="empty-msg">目前設定下沒有偵測到贅字！<br/>若想抓得更細，可點右上角「⚙ 進階設定」將「偵測嚴格度」往左調整。</div>`;
+        return;
+      }
+
+      el.fillerList.innerHTML = state.events.map((ev) => {
+        const isSel = ev.id === state.selectedEventId;
+        const spanSec = Math.max(0.15, ev.endTime - ev.startTime).toFixed(1);
+        const actCls = ev.action === 'mute' ? 'act-mute' : (ev.action === 'cut' ? 'act-cut' : '');
+
+        return `
+          <div class="filler-card ${actCls} ${isSel ? 'selected' : ''}" data-id="${ev.id}" data-start="${ev.startTime}" data-end="${ev.endTime}">
+            <div class="fc-top">
+              <div class="fc-left">
+                <div class="fc-idx">${ev.id}</div>
+                <div>
+                  <div class="fc-time">${fmtTime(ev.startTime)} – ${fmtTime(ev.endTime)}</div>
+                  <div class="fc-sub">長度 ${spanSec} 秒・點擊卡片展開微調</div>
+                </div>
+              </div>
+              <span style="font-size:0.74rem;color:var(--text-muted);">${isSel ? '▲ 收合' : '▼ 微調'}</span>
+            </div>
+
+            <div class="action-seg">
+              <button class="act-btn ${ev.action === 'keep' ? 'on-keep' : ''}" data-act="keep" data-id="${ev.id}">保留</button>
+              <button class="act-btn ${ev.action === 'mute' ? 'on-mute' : ''}" data-act="mute" data-id="${ev.id}">🔇 消音</button>
+              <button class="act-btn ${ev.action === 'cut' ? 'on-cut' : ''}" data-act="cut" data-id="${ev.id}">✂️ 剪掉</button>
+            </div>
+
+            <div class="trim-box">
+              <div class="trim-row">
+                <span>開始時間</span>
+                <div class="trim-stepper">
+                  <button class="step-btn" data-trim="start" data-delta="-0.1" data-id="${ev.id}">-0.1s</button>
+                  <span class="trim-val">${fmtTime(ev.startTime)}</span>
+                  <button class="step-btn" data-trim="start" data-delta="0.1" data-id="${ev.id}">+0.1s</button>
+                </div>
+              </div>
+              <div class="trim-row">
+                <span>結束時間</span>
+                <div class="trim-stepper">
+                  <button class="step-btn" data-trim="end" data-delta="-0.1" data-id="${ev.id}">-0.1s</button>
+                  <span class="trim-val">${fmtTime(ev.endTime)}</span>
+                  <button class="step-btn" data-trim="end" data-delta="0.1" data-id="${ev.id}">+0.1s</button>
+                </div>
+              </div>
+              <div class="trim-footer">
+                <button data-audition="${ev.id}">▶ 試聽這段效果</button>
+                <button class="secondary" data-reset-bound="${ev.id}">↺ 還原範圍</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 使用事件委派處理清單內所有按鈕點擊
+    el.fillerList.addEventListener('click', (e) => {
+      const actBtn = e.target.closest('[data-act]');
+      if (actBtn) {
+        e.stopPropagation();
+        setEventAction(parseInt(actBtn.dataset.id, 10), actBtn.dataset.act);
+        return;
+      }
+
+      const stepBtn = e.target.closest('[data-trim]');
+      if (stepBtn) {
+        e.stopPropagation();
+        adjustEventBound(
+          parseInt(stepBtn.dataset.id, 10),
+          stepBtn.dataset.trim,
+          parseFloat(stepBtn.dataset.delta)
+        );
+        return;
+      }
+
+      const audBtn = e.target.closest('[data-audition]');
+      if (audBtn) {
+        e.stopPropagation();
+        auditionEvent(parseInt(audBtn.dataset.audition, 10));
+        return;
+      }
+
+      const rstBtn = e.target.closest('[data-reset-bound]');
+      if (rstBtn) {
+        e.stopPropagation();
+        resetEventBounds(parseInt(rstBtn.dataset.resetBound, 10));
+        return;
+      }
+
+      const card = e.target.closest('.filler-card');
+      if (card) {
+        const id = parseInt(card.dataset.id, 10);
+        const ev = getEventById(id);
+        if (!ev) return;
+        const alreadySel = state.selectedEventId === id;
+        selectEvent(alreadySel ? null : id, false);
+        seekAndPlay(Math.max(0, ev.startTime - state.preroll));
+      }
+    });
+
+    el.resetAllEditsBtn.addEventListener('click', () => {
+      for (const ev of state.events) ev.action = 'keep';
+      refreshAllUI();
+    });
+
+    // 底部波形快速編輯列
+    function updateQuickEditBar() {
+      const ev = getEventById(state.selectedEventId);
+      if (!ev) {
+        el.quickEditBar.classList.remove('show');
+        return;
+      }
+      el.qeLabel.textContent = `#${ev.id}｜${fmtTime(ev.startTime)} – ${fmtTime(ev.endTime)}`;
+      el.quickEditBar.querySelectorAll('[data-qe]').forEach((btn) => {
+        const mode = btn.dataset.qe;
+        btn.className = `qe-btn ${ev.action === mode ? `on-${mode}` : ''}`;
+      });
+      el.quickEditBar.classList.add('show');
+    }
+
+    el.quickEditBar.querySelectorAll('[data-qe]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (state.selectedEventId !== null) {
+          setEventAction(state.selectedEventId, btn.dataset.qe);
+        }
+      });
+    });
+    el.qeTryBtn.addEventListener('click', () => {
+      if (state.selectedEventId !== null) auditionEvent(state.selectedEventId);
+    });
+    el.qeCloseBtn.addEventListener('click', () => selectEvent(null, false));
+
+    function renderHotspotChart() {
+      const dur = Math.max(state.duration, 10);
+      const bucketSec = dur <= 90 ? 15 : (dur <= 360 ? 30 : 60);
+      const numBuckets = Math.max(1, Math.ceil(dur / bucketSec));
+      const labels = [];
+      const counts = new Array(numBuckets).fill(0);
+
+      for (let i = 0; i < numBuckets; i++) {
+        labels.push(`${fmtShort(i * bucketSec)}–${fmtShort(Math.min(dur, (i + 1) * bucketSec))}`);
+      }
+      for (const ev of state.events) {
+        const idx = Math.min(numBuckets - 1, Math.floor(ev.peakTime / bucketSec));
+        counts[idx]++;
+      }
+
+      const maxCnt = Math.max(...counts, 0);
+      const worstIdx = counts.indexOf(maxCnt);
+
+      if (state.hotspotChart) state.hotspotChart.destroy();
+      state.hotspotChart = new Chart(document.getElementById('hotspotChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: '贅字次數',
+            data: counts,
+            backgroundColor: counts.map((c) => (c > 0 && c === maxCnt ? '#ff5e3a' : 'rgba(99, 102, 241, 0.72)')),
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { stepSize: 1, color: '#94a3b8' } },
+          },
+          plugins: { legend: { display: false } },
+          onClick: (_, elements) => {
+            if (elements.length > 0) seekAndPlay(elements[0].index * bucketSec);
+          },
+        },
+      });
+
+      if (maxCnt > 0) {
+        el.statsSummaryBox.innerHTML =
+          `🔥 <strong>贅字最集中的時段：</strong><code>${labels[worstIdx]}</code>（共 <strong>${maxCnt} 次</strong>）。點擊上方長條可直接跳轉播放。`;
+      } else {
+        el.statsSummaryBox.textContent = '目前未偵測到明顯的贅字集中區段。';
+      }
+    }
+
+    // ========= 10. 互動可縮放波形時間軸（區分保留／消音／剪掉） =========
+    function resizeAndDrawTimeline() {
+      const containerW = el.timelineScroll.clientWidth || 300;
+      const targetW = Math.max(containerW, Math.round(containerW * state.zoom));
+      el.timelineInner.style.width = `${targetW}px`;
+      drawTimeline();
+    }
+
+    function drawTimeline() {
+      const canvas = el.timelineCanvas;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const rulerH = 22;
+      const waveTop = rulerH;
+      const waveH = H - rulerH;
+      const midY = waveTop + waveH / 2;
+      const dur = state.duration || el.mediaPlayer.duration || 0;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 刻度列
+      ctx.fillStyle = '#121622';
+      ctx.fillRect(0, 0, W, rulerH);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, rulerH);
+      ctx.lineTo(W, rulerH);
+      ctx.stroke();
+
+      if (dur > 0) {
+        const pxPerSec = W / dur;
+        const stepCandidates = [1, 2, 5, 10, 15, 30, 60, 120];
+        const tickStep = stepCandidates.find((s) => s * pxPerSec >= 64) || 120;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        for (let t = 0; t <= dur; t += tickStep) {
+          const x = (t / dur) * W;
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath();
+          ctx.moveTo(x, rulerH - 6);
+          ctx.lineTo(x, rulerH);
+          ctx.stroke();
+          if (x < W - 36) ctx.fillText(fmtShort(t), x + 4, 14);
+        }
+      }
+
+      // 中心基線
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(W, midY);
+      ctx.stroke();
+
+      // 聲波
+      if (state.waveformPeaks.length > 0) {
+        const n = state.waveformPeaks.length;
+        const barW = W / n;
+        ctx.fillStyle = '#475569';
+        for (let i = 0; i < n; i++) {
+          const amp = Math.min(1, state.waveformPeaks[i] * 1.55);
+          const barH = Math.max(2, amp * (waveH * 0.78));
+          ctx.fillRect(i * barW, midY - barH / 2, Math.max(1, barW - 0.6), barH);
+        }
+      }
+
+      // 贅字色塊（依狀態顯示不同樣式）
+      if (dur > 0 && state.events.length > 0) {
+        for (const ev of state.events) {
+          const x1 = (ev.startTime / dur) * W;
+          const x2 = (ev.endTime / dur) * W;
+          const blockW = Math.max(7, x2 - x1);
+          const isSel = ev.id === state.selectedEventId;
+
+          if (ev.action === 'mute') {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+            ctx.fillRect(x1, waveTop, blockW, waveH);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(x1, waveTop, blockW, 4);
+            // 靜音水平線提示
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(x1, midY);
+            ctx.lineTo(x1 + blockW, midY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else if (ev.action === 'cut') {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x1, waveTop, blockW, waveH);
+            ctx.clip();
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+            ctx.fillRect(x1, waveTop, blockW, waveH);
+            // 斜線刪除紋理
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+            ctx.lineWidth = 1.2;
+            for (let d = -waveH; d < blockW + waveH; d += 8) {
+              ctx.beginPath();
+              ctx.moveTo(x1 + d, waveTop);
+              ctx.lineTo(x1 + d - waveH * 0.6, waveTop + waveH);
+              ctx.stroke();
+            }
+            ctx.restore();
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillRect(x1, waveTop, blockW, 4);
+          } else {
+            ctx.fillStyle = 'rgba(255, 94, 58, 0.28)';
+            ctx.fillRect(x1, waveTop, blockW, waveH);
+            ctx.fillStyle = '#ff5e3a';
+            ctx.fillRect(x1, waveTop, blockW, 4);
+          }
+
+          if (isSel) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.strokeRect(x1 + 0.5, waveTop + 0.5, blockW - 1, waveH - 1);
+          }
+        }
+      }
+
+      // 播放進度線 Playhead
+      if (dur > 0) {
+        const curX = (el.mediaPlayer.currentTime / dur) * W;
+        ctx.strokeStyle = '#818cf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(curX, 0);
+        ctx.lineTo(curX, H);
+        ctx.stroke();
+
+        ctx.fillStyle = '#818cf8';
+        ctx.beginPath();
+        ctx.moveTo(curX - 5, 0);
+        ctx.lineTo(curX + 5, 0);
+        ctx.lineTo(curX, 8);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    el.timelineCanvas.addEventListener('click', (e) => {
+      const dur = state.duration || el.mediaPlayer.duration || 0;
+      if (dur <= 0) return;
+      const rect = el.timelineCanvas.getBoundingClientRect();
+      const clickSec = ((e.clientX - rect.left) / rect.width) * dur;
+
+      // 依縮放比例決定點擊感應寬度
+      const hitPad = Math.max(0.18, (dur / rect.width) * 6);
+      const hit = state.events.find(
+        (ev) => clickSec >= ev.startTime - hitPad && clickSec <= ev.endTime + hitPad
+      );
+
+      if (hit) {
+        selectEvent(hit.id, true);
+        seekAndPlay(Math.max(0, hit.startTime - state.preroll));
+      } else {
+        selectEvent(null, false);
+        seekAndPlay(clickSec);
+      }
+    });
+
+    el.timelineCanvas.addEventListener('mousemove', (e) => {
+      const dur = state.duration || el.mediaPlayer.duration || 0;
+      if (dur <= 0) return;
+      const rect = el.timelineCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const sec = (x / rect.width) * dur;
+      const hitPad = Math.max(0.15, (dur / rect.width) * 5);
+      const hit = state.events.find(
+        (ev) => sec >= ev.startTime - hitPad && sec <= ev.endTime + hitPad
+      );
+
+      const actionLabel = { keep: '保留', mute: '🔇 已設消音', cut: '✂️ 已設剪掉' };
+      el.timelineTooltip.style.display = 'block';
+      el.timelineTooltip.style.left = `${Math.min(rect.width - 64, Math.max(64, x))}px`;
+      el.timelineTooltip.textContent = hit
+        ? `#${hit.id}・${fmtTime(hit.startTime)} (${actionLabel[hit.action]})`
+        : fmtTime(sec);
+    });
+    el.timelineCanvas.addEventListener('mouseleave', () => {
+      el.timelineTooltip.style.display = 'none';
+    });
+
+    document.querySelectorAll('.zoom-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.zoom-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.zoom = parseFloat(btn.dataset.zoom);
+        resizeAndDrawTimeline();
+      });
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resizeAndDrawTimeline()).observe(el.timelineScroll);
+    } else {
+      window.addEventListener('resize', resizeAndDrawTimeline);
+    }
+
+    // ========= 11. 60fps 即時預覽引擎（消音與無縫跳過剪掉） =========
+    function startPlaybackLoop() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+
+      const tick = () => {
+        if (el.mediaPlayer.paused || el.mediaPlayer.ended) {
+          state.rafId = null;
+          if (state.autoMutedByPreview) {
+            state.autoMutedByPreview = false;
+            applyEffectiveAudioState();
+          }
+          return;
+        }
+
+        const dur = state.duration || el.mediaPlayer.duration || 0;
+        let cur = el.mediaPlayer.currentTime;
+
+        if (state.previewEdits && state.events.length > 0) {
+          // 1. 檢查是否進入「剪掉」片段 -> 無縫跳轉至結束點
+          const nowMs = performance.now();
+          let cutTarget = null;
+          let guard = 0;
+          let probe = cur;
+
+          while (guard < 10) {
+            const cutEv = state.events.find(
+              (ev) => ev.action === 'cut' && probe >= ev.startTime && probe < ev.endTime - 0.03
+            );
+            if (!cutEv) break;
+            cutTarget = cutEv.endTime;
+            probe = cutEv.endTime + 0.01;
+            guard++;
+          }
+
+          if (cutTarget !== null && (nowMs - state.lastCutJumpAt) > 120) {
+            state.lastCutJumpAt = nowMs;
+            showPreviewToast('cut', '✂️ 已跳過剪除片段', 850);
+            if (dur > 0 && cutTarget >= dur - 0.05) {
+              el.mediaPlayer.pause();
+              el.mediaPlayer.currentTime = dur;
+            } else {
+              el.mediaPlayer.currentTime = cutTarget;
+              cur = cutTarget;
+            }
+          }
+
+          // 2. 檢查是否位於「消音」片段 -> 動態靜音
+          const inMute = state.events.some(
+            (ev) => ev.action === 'mute' && cur >= ev.startTime && cur < ev.endTime
+          );
+          if (inMute !== state.autoMutedByPreview) {
+            state.autoMutedByPreview = inMute;
+            applyEffectiveAudioState();
+            if (inMute) showPreviewToast('mute', '🔇 消音片段預覽中', 700);
+          }
+        } else if (state.autoMutedByPreview) {
+          state.autoMutedByPreview = false;
+          applyEffectiveAudioState();
+        }
+
+        // 更新時間與滑順播放頭
+        el.curTimeText.textContent = fmtTime(cur);
+        drawTimeline();
+
+        // 縮放時跟隨播放頭捲動
+        if (state.zoom > 1 && dur > 0) {
+          const totalW = el.timelineInner.clientWidth;
+          const viewW = el.timelineScroll.clientWidth;
+          const curX = (cur / dur) * totalW;
+          if (curX < el.timelineScroll.scrollLeft || curX > el.timelineScroll.scrollLeft + viewW - 40) {
+            el.timelineScroll.scrollLeft = Math.max(0, curX - viewW * 0.25);
+          }
+        }
+
+        state.rafId = requestAnimationFrame(tick);
+      };
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    // ========= 12. 播放器控制（±5s、音量、預覽開關、鍵盤） =========
+    function seekAndPlay(sec) {
+      const dur = state.duration || el.mediaPlayer.duration || 0;
+      el.mediaPlayer.currentTime = Math.max(0, Math.min(dur, sec));
+      el.mediaPlayer.play().catch(() => {});
+    }
+
+    function seekDelta(deltaSec) {
+      const dur = state.duration || el.mediaPlayer.duration || 0;
+      if (dur <= 0) return;
+      const next = Math.max(0, Math.min(dur, el.mediaPlayer.currentTime + deltaSec));
+      el.mediaPlayer.currentTime = next;
+      el.curTimeText.textContent = fmtTime(next);
+      drawTimeline();
+    }
+
+    function updateVolumeUI() {
+      const muted = state.userMuted || state.userVolume === 0;
+      const vol = muted ? 0 : state.userVolume;
+      el.volumeSlider.value = vol;
+      if (muted) el.muteBtn.textContent = '🔇';
+      else if (vol < 0.5) el.muteBtn.textContent = '🔉';
+      else el.muteBtn.textContent = '🔊';
+    }
+
+    function updatePreviewToggleUI() {
+      el.previewToggleBtn.classList.toggle('preview-on', state.previewEdits);
+      el.previewToggleBtn.textContent = state.previewEdits ? '✨ 預覽修改' : '🎧 聽原版';
+    }
+
+    el.previewToggleBtn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      state.previewEdits = !state.previewEdits;
+      if (!state.previewEdits && state.autoMutedByPreview) {
+        state.autoMutedByPreview = false;
+        applyEffectiveAudioState();
+      }
+      updatePreviewToggleUI();
+    });
+
+    el.playPauseBtn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      if (el.mediaPlayer.paused) el.mediaPlayer.play().catch(() => {});
+      else el.mediaPlayer.pause();
+    });
+    el.skipBackBtn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      seekDelta(-SKIP_SEC);
+    });
+    el.skipFwdBtn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      seekDelta(SKIP_SEC);
+    });
+    el.speedBtn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
+      const spd = state.speeds[state.speedIdx];
+      el.mediaPlayer.playbackRate = spd;
+      el.speedBtn.textContent = `${spd}x`;
+    });
+
+    el.volumeSlider.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      state.userVolume = v;
+      state.userMuted = v === 0;
+      if (v > 0) state.lastVolume = v;
+      applyEffectiveAudioState();
+      updateVolumeUI();
+    });
+
+    el.muteBtn.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      if (state.userMuted || state.userVolume === 0) {
+        state.userMuted = false;
+        state.userVolume = state.lastVolume > 0 ? state.lastVolume : 1.0;
+      } else {
+        state.lastVolume = state.userVolume;
+        state.userMuted = true;
+      }
+      applyEffectiveAudioState();
+      updateVolumeUI();
+    });
+
+    // 鍵盤控制：← / → 跳轉 5 秒、Space 播放暫停、Esc 關閉設定
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && el.settingsBackdrop.classList.contains('open')) {
+        el.settingsBackdrop.classList.remove('open');
+        return;
+      }
+      if (!el.studioView.classList.contains('active')) return;
+      if (el.settingsBackdrop.classList.contains('open')) return;
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+
+      if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        seekDelta(-SKIP_SEC);
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        seekDelta(SKIP_SEC);
+      } else if (e.code === 'Space') {
+        if (tag === 'BUTTON') return;
+        e.preventDefault();
+        el.playPauseBtn.click();
+      }
+    });
+
+    el.mediaPlayer.addEventListener('play', () => {
+      el.playPauseBtn.textContent = '⏸';
+      el.audioVisual.classList.add('playing');
+      startPlaybackLoop();
+    });
+    el.mediaPlayer.addEventListener('pause', () => {
+      el.playPauseBtn.textContent = '▶';
+      el.audioVisual.classList.remove('playing');
+      if (state.autoMutedByPreview) {
+        state.autoMutedByPreview = false;
+        applyEffectiveAudioState();
+      }
+    });
+    el.mediaPlayer.addEventListener('ended', () => {
+      el.playPauseBtn.textContent = '▶';
+      el.audioVisual.classList.remove('playing');
+      if (state.autoMutedByPreview) {
+        state.autoMutedByPreview = false;
+        applyEffectiveAudioState();
+      }
+    });
+    el.mediaPlayer.addEventListener('loadedmetadata', () => {
+      if (!state.duration && isFinite(el.mediaPlayer.duration)) {
+        el.durTimeText.textContent = fmtTime(el.mediaPlayer.duration);
+      }
+    });
+
+    // timeupdate 用於低頻同步高亮目前播放中的卡片
+    el.mediaPlayer.addEventListener('timeupdate', () => {
+      const cur = el.mediaPlayer.currentTime;
+      if (el.mediaPlayer.paused) {
+        el.curTimeText.textContent = fmtTime(cur);
+        drawTimeline();
+      }
+      el.fillerList.querySelectorAll('.filler-card').forEach((card) => {
+        const s = parseFloat(card.dataset.start);
+        const en = parseFloat(card.dataset.end);
+        card.classList.toggle('active-play', cur >= s - 0.15 && cur <= en + 0.25);
+      });
+    });
+
+    // ========= 13. 右側分頁、口語化進階設定與 CSV 匯出 =========
+    document.querySelectorAll('.itab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.itab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.pane).classList.add('active');
+      });
+    });
+
+    el.openSettingsBtn.addEventListener('click', () => el.settingsBackdrop.classList.add('open'));
+    el.closeSettingsBtn.addEventListener('click', () => el.settingsBackdrop.classList.remove('open'));
+    el.settingsBackdrop.addEventListener('click', (e) => {
+      if (e.target === el.settingsBackdrop) el.settingsBackdrop.classList.remove('open');
+    });
+
+    function syncSlidersUI() {
+      const pct = Math.round(state.threshold * 100);
+      const strictLabel = pct >= 78 ? '嚴格' : (pct <= 52 ? '寬鬆' : '標準');
+      el.sliderThreshold.value = state.threshold;
+      el.valThreshold.textContent = `${strictLabel} (${pct}%)`;
+
+      const hitLabels = { 1: '關閉', 2: '標準', 3: '較強', 4: '最強' };
+      el.sliderMinHits.value = state.minHits;
+      el.valMinHits.textContent = hitLabels[state.minHits] || `${state.minHits}`;
+
+      const rmsLabel = state.minRms <= 0.008 ? '弱' : (state.minRms >= 0.024 ? '強' : '標準');
+      el.sliderMinRms.value = state.minRms;
+      el.valMinRms.textContent = rmsLabel;
+
+      el.sliderMergeGap.value = state.mergeGap;
+      el.valMergeGap.textContent = `${state.mergeGap.toFixed(1)} 秒`;
+
+      el.sliderPreroll.value = state.preroll;
+      el.valPreroll.textContent = `${state.preroll.toFixed(1)} 秒`;
+    }
+
+    el.sliderThreshold.addEventListener('input', (e) => {
+      state.threshold = parseFloat(e.target.value);
+      syncSlidersUI();
+      if (state.rawFrames.length) recomputeAndRender(true);
+    });
+    el.sliderMinHits.addEventListener('input', (e) => {
+      state.minHits = parseInt(e.target.value, 10);
+      syncSlidersUI();
+      if (state.rawFrames.length) recomputeAndRender(true);
+    });
+    el.sliderMinRms.addEventListener('input', (e) => {
+      state.minRms = parseFloat(e.target.value);
+      syncSlidersUI();
+      if (state.rawFrames.length) recomputeAndRender(true);
+    });
+    el.sliderMergeGap.addEventListener('input', (e) => {
+      state.mergeGap = parseFloat(e.target.value);
+      syncSlidersUI();
+      if (state.rawFrames.length) recomputeAndRender(true);
+    });
+    el.sliderPreroll.addEventListener('input', (e) => {
+      state.preroll = parseFloat(e.target.value);
+      syncSlidersUI();
+    });
+
+    el.resetSettingsBtn.addEventListener('click', () => {
+      Object.assign(state, DEFAULTS);
+      syncSlidersUI();
+      if (state.rawFrames.length) recomputeAndRender(true);
+    });
+
+    el.exportCsvBtn.addEventListener('click', () => {
+      if (!state.events.length) return;
+      const actionMap = { keep: '保留', mute: '消音', cut: '剪掉' };
+      const rows = [['編號', '開始時間(秒)', '結束時間(秒)', '區段顯示', '處理方式']];
+      for (const ev of state.events) {
+        rows.push([
+          ev.id,
+          ev.startTime.toFixed(2),
+          ev.endTime.toFixed(2),
+          `${fmtTime(ev.startTime)} - ${fmtTime(ev.endTime)}`,
+          actionMap[ev.action],
+        ]);
+      }
+      const csv = '\uFEFF' + rows.map((r) => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FillerCoach_Edits_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // ========= 啟動初始化 =========
+    syncSlidersUI();
+    updateVolumeUI();
+    updatePreviewToggleUI();
+    state.modelReadyPromise = autoLoadModel();
+  </script>
+</body>
+</html>
