@@ -142,14 +142,22 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, filter 0.15s;
       white-space: nowrap;
     }
     .icon-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .icon-btn.primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+    .icon-btn.primary:hover { filter: brightness(1.1); }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .brand-tag, .btn-label-hide-sm { display: none; }
-      .engine-pill { padding: 5px 9px; font-size: 0.74rem; }
+      .engine-pill { padding: 5px 8px; font-size: 0.72rem; }
+      .icon-btn { padding: 0 9px; height: 34px; font-size: 0.8rem; }
     }
 
     /* ========= Local Fallback Notice ========= */
@@ -439,10 +447,7 @@
       transition: opacity 0.16s ease, transform 0.16s ease;
       pointer-events: none;
     }
-    #previewToast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    #previewToast.show { opacity: 1; transform: translateY(0); }
     #previewToast.mute {
       background: rgba(14, 165, 233, 0.25);
       border: 1px solid rgba(56, 189, 248, 0.55);
@@ -522,7 +527,7 @@
     }
     .scan-meta { font-size: 0.8rem; color: var(--text-dim); }
 
-    /* Studio Transport & Volume Bar */
+    /* Transport Controls */
     .transport-bar {
       padding: 10px 14px;
       border-top: 1px solid var(--border);
@@ -641,12 +646,6 @@
       gap: 6px;
     }
     .kpi-value.accent-filler { color: var(--filler); }
-    .grade-chip {
-      font-size: 0.7rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 700;
-    }
 
     /* ========= Right Inspector Panel ========= */
     .inspector-tabs {
@@ -683,7 +682,6 @@
       color: #ff9c85;
     }
 
-    /* Edit Summary Bar inside Inspector */
     .edit-summary-bar {
       display: none;
       align-items: center;
@@ -713,11 +711,53 @@
     .inspector-body {
       flex: 1;
       overflow-y: auto;
-      max-height: 495px;
+      max-height: 430px;
       padding: 12px;
     }
     @media (max-width: 980px) {
-      .inspector-body { max-height: 420px; }
+      .inspector-body { max-height: 390px; }
+    }
+
+    /* Sticky Export Footer inside Inspector */
+    .inspector-footer {
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .export-footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+    .export-cta-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: 9px;
+      height: 42px;
+      padding: 0 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: filter 0.15s, opacity 0.15s;
+    }
+    .export-cta-btn:hover:not(:disabled) { filter: brightness(1.1); }
+    .export-cta-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
     }
 
     .tab-pane { display: none; }
@@ -742,16 +782,9 @@
       box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.45);
       background: #1d2336;
     }
-    .filler-card.active-play {
-      box-shadow: 0 0 0 1.5px var(--filler);
-    }
-    .filler-card.act-mute {
-      border-left: 3px solid var(--mute);
-    }
-    .filler-card.act-cut {
-      border-left: 3px solid var(--cut);
-      opacity: 0.86;
-    }
+    .filler-card.active-play { box-shadow: 0 0 0 1.5px var(--filler); }
+    .filler-card.act-mute { border-left: 3px solid var(--mute); }
+    .filler-card.act-cut { border-left: 3px solid var(--cut); opacity: 0.86; }
 
     .fc-top {
       display: flex;
@@ -785,17 +818,13 @@
       font-weight: 700;
       font-size: 0.88rem;
     }
-    .filler-card.act-cut .fc-time {
-      text-decoration: line-through;
-      color: var(--text-dim);
-    }
+    .filler-card.act-cut .fc-time { text-decoration: line-through; color: var(--text-dim); }
     .fc-sub {
       font-size: 0.73rem;
       color: var(--text-dim);
       margin-top: 1px;
     }
 
-    /* Segmented Keep / Mute / Cut Buttons */
     .action-seg {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -835,7 +864,6 @@
       color: #fda4af;
     }
 
-    /* Expandable Fine-Tune Panel inside Selected Card */
     .trim-box {
       display: none;
       margin-top: 10px;
@@ -963,7 +991,6 @@
       display: inline-block;
     }
 
-    /* Quick Edit Bar when a Waveform Block is Selected */
     #quickEditBar {
       display: none;
       align-items: center;
@@ -978,18 +1005,8 @@
       font-size: 0.8rem;
     }
     #quickEditBar.show { display: flex; }
-    .qe-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-    }
-    .qe-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .qe-info { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .qe-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .qe-btn {
       appearance: none;
       border: 1px solid var(--border-strong);
@@ -1027,10 +1044,7 @@
       border-radius: 6px;
       cursor: pointer;
     }
-    .zoom-btn.active {
-      background: var(--accent);
-      color: #fff;
-    }
+    .zoom-btn.active { background: var(--accent); color: #fff; }
 
     .timeline-scroll {
       position: relative;
@@ -1132,6 +1146,183 @@
       line-height: 1.48;
     }
 
+    /* ========= Export Modal (Phase 3) ========= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(500px, 100%);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      background: #121622;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h2 { margin: 0; font-size: 1.08rem; }
+
+    .export-summary-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+    .export-summary-box strong { color: #fff; }
+
+    .format-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 460px) {
+      .format-grid { grid-template-columns: 1fr; }
+    }
+    .format-card {
+      appearance: none;
+      text-align: left;
+      padding: 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .format-card:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.25); }
+    .format-card.selected {
+      border-color: var(--accent-hover);
+      background: rgba(99, 102, 241, 0.14);
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35);
+    }
+    .format-card:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .fc-title { font-size: 0.92rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .fc-badge {
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #c7d2fe;
+      font-weight: 700;
+    }
+    .fc-desc { font-size: 0.76rem; color: var(--text-dim); line-height: 1.4; }
+
+    .export-opts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 460px) {
+      .export-opts-grid { grid-template-columns: 1fr; }
+    }
+    .opt-field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+    }
+    .export-select {
+      width: 100%;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #0c0f18;
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .export-hint-box {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fde68a;
+      font-size: 0.77rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .export-preview-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05060a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .export-preview-box.show { display: flex; }
+    #exportPreviewCanvas {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    .export-progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+    .export-done-box {
+      text-align: center;
+      padding: 14px 8px 6px;
+    }
+    .export-done-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      margin: 0 auto 12px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .modal-actions button { flex: 1; height: 40px; justify-content: center; }
+
     /* Mobile spacing polish */
     @media (max-width: 600px) {
       .kpi-cell { padding: 10px 8px; }
@@ -1164,8 +1355,11 @@
         <span class="dot"></span>
         <span id="engineText">載入中...</span>
       </div>
+      <button id="exportTopBtn" class="icon-btn primary" style="display:none;">
+        <span>⬇</span><span>匯出</span>
+      </button>
       <button id="changeFileBtn" class="icon-btn" style="display:none;">
-        <span>＋</span><span class="btn-label-hide-sm">更換影片／音檔</span>
+        <span>＋</span><span class="btn-label-hide-sm">更換檔案</span>
       </button>
       <button id="openSettingsBtn" class="icon-btn" aria-label="進階設定">
         <span>⚙</span><span class="btn-label-hide-sm">進階設定</span>
@@ -1211,7 +1405,7 @@
 
     <div class="hero">
       <h1>自動找出並處理影片中的<br /><span>贅字與贅詞</span></h1>
-      <p>上傳影片或錄音檔，系統會自動標記「嗯、啊、那個、就是」等贅字與贅詞，並讓你逐一選擇消音或剪掉。</p>
+      <p>上傳影片或錄音檔，系統會自動標記「嗯、啊、那個、就是」等贅字與贅詞，並讓你逐一消音、剪掉後直接下載。</p>
 
       <div id="dropzone" class="dropzone" role="button" tabindex="0">
         <div class="dz-circle">🎬</div>
@@ -1235,10 +1429,8 @@
         <div id="monitorStage" class="monitor-stage">
           <video id="mediaPlayer" playsinline webkit-playsinline preload="metadata"></video>
 
-          <!-- Live Preview Feedback HUD -->
           <div id="previewToast"></div>
 
-          <!-- Audio-only visualizer -->
           <div id="audioVisual" class="audio-visual">
             <div class="eq-bars">
               <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -1247,7 +1439,6 @@
             <div style="font-size:0.78rem;color:var(--text-dim);">點擊下方波形或右側清單即可跳轉試聽與修改</div>
           </div>
 
-          <!-- Scanning Progress Overlay -->
           <div id="scanOverlay">
             <div class="scan-title" id="scanStageText">正在準備掃描...</div>
             <div class="scan-bar-track">
@@ -1295,7 +1486,7 @@
         </div>
       </section>
 
-      <!-- Right: Inspector List & Diagnostics -->
+      <!-- Right: Inspector List & Diagnostics + Export Footer -->
       <section class="panel">
         <div class="inspector-tabs">
           <button class="itab active" data-pane="listPane">
@@ -1306,21 +1497,18 @@
           </button>
         </div>
 
-        <!-- Active Edits Summary Bar -->
         <div id="editSummaryBar" class="edit-summary-bar">
           <span id="editSummaryText">已選擇修改：0 處</span>
           <button id="resetAllEditsBtn" class="reset-edits-btn">全部恢復保留</button>
         </div>
 
         <div class="inspector-body">
-          <!-- Tab 1: Editable Filler List -->
           <div id="listPane" class="tab-pane active">
             <div id="fillerList">
               <div class="empty-msg">分析完成後，所有贅字與贅詞會列於此處，可逐一選擇「消音」或「剪掉」並即時試聽。</div>
             </div>
           </div>
 
-          <!-- Tab 2: Hotspot Diagnostics -->
           <div id="statsPane" class="tab-pane">
             <div class="chart-wrap">
               <canvas id="hotspotChart"></canvas>
@@ -1329,6 +1517,17 @@
               尚無統計資料。完成掃描後，點擊長條圖任一區段可直接跳轉至該段落。
             </div>
           </div>
+        </div>
+
+        <!-- Sticky Export CTA Footer -->
+        <div class="inspector-footer">
+          <div class="export-footer-meta">
+            <span id="exportFooterMeta">等待分析完成</span>
+            <span id="exportFooterEst"></span>
+          </div>
+          <button id="exportFooterBtn" class="export-cta-btn" disabled>
+            ⬇ 匯出修改後檔案
+          </button>
         </div>
       </section>
     </div>
@@ -1349,7 +1548,6 @@
         </div>
       </div>
 
-      <!-- Quick Edit Toolbar when user clicks a filler block -->
       <div id="quickEditBar">
         <div class="qe-info">
           <span id="qeLabel">#1 00:00.0 – 00:00.0</span>
@@ -1429,6 +1627,88 @@
     </aside>
   </div>
 
+  <!-- Export Modal (Phase 3: Audio & Video Synthesis) -->
+  <div id="exportBackdrop" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-label="匯出修改後檔案">
+      <div class="modal-head">
+        <h2>⬇ 匯出修改後檔案</h2>
+        <button id="closeExportBtn" class="icon-btn" style="height:32px;">✕ 關閉</button>
+      </div>
+
+      <!-- Setup Pane -->
+      <div id="exportSetupPane">
+        <div id="exportSummaryBox" class="export-summary-box"></div>
+
+        <div class="format-grid">
+          <button type="button" id="optAudioBtn" class="format-card selected">
+            <div class="fc-title">🎵 音檔 <span class="fc-badge">WAV</span></div>
+            <div class="fc-desc">秒速完成・原始無損音質（影片與錄音皆可使用）</div>
+          </button>
+          <button type="button" id="optVideoBtn" class="format-card">
+            <div class="fc-title">🎬 影片 <span id="videoFormatBadge" class="fc-badge">MP4</span></div>
+            <div class="fc-desc">保留畫面並套用剪掉／消音效果（僅限影片檔）</div>
+          </button>
+        </div>
+
+        <div class="export-opts-grid">
+          <div class="opt-field">
+            <label for="fadeSelect">剪接平滑淡入淡出（防爆音）</label>
+            <select id="fadeSelect" class="export-select">
+              <option value="0">關閉</option>
+              <option value="12">12 毫秒（較俐落）</option>
+              <option value="20" selected>20 毫秒（推薦標準）</option>
+              <option value="40">40 毫秒（柔和過渡）</option>
+            </select>
+          </div>
+          <div id="videoQualityField" class="opt-field" style="display:none;">
+            <label for="qualitySelect">輸出影片畫質</label>
+            <select id="qualitySelect" class="export-select">
+              <option value="720p" selected>標準 720p（較快、檔案小）</option>
+              <option value="original">高畫質（最高 1080p）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="videoSpeedNote" class="export-hint-box" style="display:none;">
+          影片是在你的瀏覽器內即時重新錄製合成，匯出時間大約等於「保留後的影片長度」。處理期間請保持這個分頁開啟，勿鎖定手機螢幕。
+        </div>
+
+        <button id="startExportBtn" class="export-cta-btn">開始匯出並下載</button>
+      </div>
+
+      <!-- Progress Pane -->
+      <div id="exportProgressPane" style="display:none;">
+        <div id="exportPreviewBox" class="export-preview-box">
+          <canvas id="exportPreviewCanvas"></canvas>
+        </div>
+        <div class="export-progress-info">
+          <strong id="exportStageLabel">準備處理中...</strong>
+          <span id="exportPctText" style="font-family:ui-monospace,monospace;">0%</span>
+        </div>
+        <div class="scan-bar-track" style="width:100%;height:10px;margin-bottom:8px;">
+          <div class="scan-bar-fill" id="exportBarFill"></div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:14px;" id="exportTimeLeftText">
+          請稍候，檔案完全在你的裝置內處理。
+        </div>
+        <button id="cancelExportBtn" class="icon-btn" style="width:100%;justify-content:center;">取消匯出</button>
+      </div>
+
+      <!-- Done Pane -->
+      <div id="exportDonePane" style="display:none;">
+        <div class="export-done-box">
+          <div class="export-done-icon">✅</div>
+          <h3 id="exportDoneTitle" style="margin:0 0 6px;font-size:1.05rem;">匯出完成！</h3>
+          <div id="exportDoneMeta" style="font-size:0.84rem;color:var(--text-dim);line-height:1.6;"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="redownloadBtn" class="icon-btn primary">⬇ 再下載一次</button>
+          <button id="doneCloseBtn" class="icon-btn">完成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ========= 1. ONNX Runtime Web 設定 =========
     ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
@@ -1459,9 +1739,9 @@
       duration: 0,
       waveformPeaks: [],
       rawFrames: [],
-      events: [],             // { id, origStart, origEnd, startTime, endTime, peakTime, peakProb, hitCount, action }
+      events: [],
       selectedEventId: null,
-      previewEdits: true,     // 即時預覽消音與剪掉
+      previewEdits: true,
       userMuted: false,
       userVolume: 1.0,
       lastVolume: 1.0,
@@ -1474,6 +1754,17 @@
       speeds: [1.0, 1.25, 1.5, 0.75],
       isAnalyzing: false,
       hotspotChart: null,
+      // Export states (Phase 3)
+      exportMode: 'audio',      // 'audio' | 'video'
+      isExporting: false,
+      exportAbort: false,
+      lastExportBlob: null,
+      lastExportName: '',
+      activeExportCtx: null,
+      activeExportRecorder: null,
+      activeExportVideo: null,
+      activeExportStream: null,
+      activeExportOsc: null,
       ...DEFAULTS,
     };
 
@@ -1482,6 +1773,7 @@
       localModelInput: document.getElementById('localModelInput'),
       enginePill: document.getElementById('enginePill'),
       engineText: document.getElementById('engineText'),
+      exportTopBtn: document.getElementById('exportTopBtn'),
       changeFileBtn: document.getElementById('changeFileBtn'),
       openSettingsBtn: document.getElementById('openSettingsBtn'),
       localFallbackBar: document.getElementById('localFallbackBar'),
@@ -1519,6 +1811,9 @@
       resetAllEditsBtn: document.getElementById('resetAllEditsBtn'),
       fillerList: document.getElementById('fillerList'),
       statsSummaryBox: document.getElementById('statsSummaryBox'),
+      exportFooterMeta: document.getElementById('exportFooterMeta'),
+      exportFooterEst: document.getElementById('exportFooterEst'),
+      exportFooterBtn: document.getElementById('exportFooterBtn'),
       quickEditBar: document.getElementById('quickEditBar'),
       qeLabel: document.getElementById('qeLabel'),
       qeTryBtn: document.getElementById('qeTryBtn'),
@@ -1540,6 +1835,32 @@
       valMergeGap: document.getElementById('valMergeGap'),
       sliderPreroll: document.getElementById('sliderPreroll'),
       valPreroll: document.getElementById('valPreroll'),
+      // Export modal DOM
+      exportBackdrop: document.getElementById('exportBackdrop'),
+      closeExportBtn: document.getElementById('closeExportBtn'),
+      exportSetupPane: document.getElementById('exportSetupPane'),
+      exportProgressPane: document.getElementById('exportProgressPane'),
+      exportDonePane: document.getElementById('exportDonePane'),
+      exportSummaryBox: document.getElementById('exportSummaryBox'),
+      optAudioBtn: document.getElementById('optAudioBtn'),
+      optVideoBtn: document.getElementById('optVideoBtn'),
+      videoFormatBadge: document.getElementById('videoFormatBadge'),
+      fadeSelect: document.getElementById('fadeSelect'),
+      videoQualityField: document.getElementById('videoQualityField'),
+      qualitySelect: document.getElementById('qualitySelect'),
+      videoSpeedNote: document.getElementById('videoSpeedNote'),
+      startExportBtn: document.getElementById('startExportBtn'),
+      exportPreviewBox: document.getElementById('exportPreviewBox'),
+      exportPreviewCanvas: document.getElementById('exportPreviewCanvas'),
+      exportStageLabel: document.getElementById('exportStageLabel'),
+      exportPctText: document.getElementById('exportPctText'),
+      exportBarFill: document.getElementById('exportBarFill'),
+      exportTimeLeftText: document.getElementById('exportTimeLeftText'),
+      cancelExportBtn: document.getElementById('cancelExportBtn'),
+      exportDoneTitle: document.getElementById('exportDoneTitle'),
+      exportDoneMeta: document.getElementById('exportDoneMeta'),
+      redownloadBtn: document.getElementById('redownloadBtn'),
+      doneCloseBtn: document.getElementById('doneCloseBtn'),
     };
 
     // ========= 2. 工具函式 =========
@@ -1555,6 +1876,19 @@
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function fmtBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function getExportBaseName() {
+      const raw = state.mediaFile ? state.mediaFile.name : 'FillerCoach';
+      const dot = raw.lastIndexOf('.');
+      const stem = dot > 0 ? raw.slice(0, dot) : raw;
+      return stem.replace(/[\\/:*?"<>|]/g, '_');
     }
 
     function setEngineStatus(cls, text) {
@@ -1584,6 +1918,20 @@
     function applyEffectiveAudioState() {
       el.mediaPlayer.volume = state.userVolume;
       el.mediaPlayer.muted = state.userMuted || state.autoMutedByPreview;
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        if (a.parentNode) document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 15000);
     }
 
     // ========= 3. 全自動背景載入模型 =========
@@ -1654,6 +2002,10 @@
       el.studioView.classList.add('active');
       el.changeFileBtn.style.display = 'inline-flex';
       el.exportCsvBtn.style.display = 'none';
+      el.exportTopBtn.style.display = 'none';
+      el.exportFooterBtn.disabled = true;
+      el.exportFooterMeta.textContent = '分析中...';
+      el.exportFooterEst.textContent = '';
 
       state.rawFrames = [];
       state.events = [];
@@ -1661,6 +2013,8 @@
       state.waveformPeaks = [];
       state.duration = 0;
       state.autoMutedByPreview = false;
+      state.lastExportBlob = null;
+      state.lastExportName = '';
       applyEffectiveAudioState();
       el.playPauseBtn.textContent = '▶';
       el.audioVisual.classList.remove('playing');
@@ -1695,7 +2049,7 @@
       }
     });
 
-    // ========= 5. 跨瀏覽器 16kHz 音軌抽取 =========
+    // ========= 5. 跨瀏覽器音軌解碼與 16kHz 抽取 =========
     function decodeAudioCompat(ctx, arrayBuffer) {
       return new Promise((resolve, reject) => {
         const res = ctx.decodeAudioData(arrayBuffer, resolve, reject);
@@ -1844,18 +2198,21 @@
 
         state.rawFrames = frames;
         el.exportCsvBtn.style.display = 'inline-flex';
+        el.exportTopBtn.style.display = 'inline-flex';
+        el.exportFooterBtn.disabled = false;
         recomputeAndRender(false);
         setScanOverlay(false);
       } catch (err) {
         console.error(err);
         setScanOverlay(false);
+        el.exportFooterMeta.textContent = '分析失敗';
         alert(`音軌解碼或分析失敗：${err.message}\n\n提示：請確認檔案內含有聲音軌道，若在手機上使用請優先選取 MP4 / M4A / WAV 檔案。`);
       } finally {
         state.isAnalyzing = false;
       }
     }
 
-    // ========= 7. 合併事件 + 保留既有手動編輯 =========
+    // ========= 7. 合併事件與時間區間正規化 =========
     function extractUnifiedEvents(preserveEdits = true) {
       const prevEvents = preserveEdits ? state.events : [];
       const th = state.threshold;
@@ -1899,7 +2256,6 @@
         .map((ev, idx) => {
           const origStart = Math.max(0, ev.rawStart - 0.30);
           const origEnd = Math.min(dur, ev.rawEnd + 0.30);
-          // 若調整進階滑桿時與先前同位置重疊，盡量保留使用者已選的動作與微調秒數
           const matched = prevEvents.find((p) => Math.abs(p.peakTime - ev.peakTime) <= 0.45);
           return {
             id: idx + 1,
@@ -1910,9 +2266,61 @@
             peakTime: ev.peakTime,
             peakProb: ev.peakProb,
             hitCount: ev.hitCount,
-            action: matched ? matched.action : 'keep', // 'keep' | 'mute' | 'cut'
+            action: matched ? matched.action : 'keep',
           };
         });
+    }
+
+    function mergeIntervals(intervals, maxDur, mergeGap = 0.01) {
+      const valid = intervals
+        .map(([s, e]) => [Math.max(0, Math.min(maxDur, s)), Math.max(0, Math.min(maxDur, e))])
+        .filter(([s, e]) => e > s + 0.005)
+        .sort((a, b) => a[0] - b[0]);
+
+      const merged = [];
+      for (const [s, e] of valid) {
+        const last = merged[merged.length - 1];
+        if (last && s <= last[1] + mergeGap) {
+          last[1] = Math.max(last[1], e);
+        } else {
+          merged.push([s, e]);
+        }
+      }
+      return merged;
+    }
+
+    function getNormalizedEdits(duration) {
+      const cutRaw = [];
+      const muteRaw = [];
+      for (const ev of state.events) {
+        if (ev.action === 'cut') cutRaw.push([ev.startTime, ev.endTime]);
+        else if (ev.action === 'mute') muteRaw.push([ev.startTime, ev.endTime]);
+      }
+
+      const cuts = mergeIntervals(cutRaw, duration, 0.01);
+      const mutes = mergeIntervals(muteRaw, duration, 0.01);
+
+      const kept = [];
+      let cursor = 0;
+      for (const [cs, ce] of cuts) {
+        if (cs > cursor + 0.02) {
+          kept.push({ origStart: cursor, origEnd: cs });
+        }
+        cursor = Math.max(cursor, ce);
+      }
+      if (duration > cursor + 0.02) {
+        kept.push({ origStart: cursor, origEnd: duration });
+      }
+
+      let outCursor = 0;
+      for (const seg of kept) {
+        seg.dur = seg.origEnd - seg.origStart;
+        seg.outStart = outCursor;
+        seg.outEnd = outCursor + seg.dur;
+        outCursor += seg.dur;
+      }
+
+      return { cuts, mutes, kept, totalOutDuration: outCursor };
     }
 
     function recomputeAndRender(preserveEdits = true) {
@@ -1926,13 +2334,14 @@
     function refreshAllUI() {
       renderKPIs();
       renderEditSummary();
+      renderExportFooter();
       renderFillerList();
       renderHotspotChart();
       updateQuickEditBar();
       drawTimeline();
     }
 
-    // ========= 8. 單點修改操作（保留 / 消音 / 剪掉 / 微調範圍） =========
+    // ========= 8. 單點修改操作 =========
     function getEventById(id) {
       return state.events.find((e) => e.id === id) || null;
     }
@@ -1980,7 +2389,6 @@
     function auditionEvent(id) {
       const ev = getEventById(id);
       if (!ev) return;
-      // 試聽此段修改效果：自動開啟預覽模式，從起點前 1 秒開始播放
       if (!state.previewEdits) {
         state.previewEdits = true;
         updatePreviewToggleUI();
@@ -1989,44 +2397,55 @@
       seekAndPlay(Math.max(0, ev.startTime - lead));
     }
 
-    // ========= 9. KPI、編輯統計、清單與圖表 =========
+    // ========= 9. KPI、編輯統計、匯出底欄、清單與圖表 =========
     function renderKPIs() {
       const total = state.events.length;
-      const cutCnt = state.events.filter((e) => e.action === 'cut').length;
-      const muteCnt = state.events.filter((e) => e.action === 'mute').length;
-      const editedCnt = cutCnt + muteCnt;
+      const editedCnt = state.events.filter((e) => e.action === 'cut' || e.action === 'mute').length;
       const remaining = total - editedCnt;
-
       const mins = Math.max(state.duration / 60, 0.01);
       const fpm = remaining / mins;
 
       el.kpiTotal.textContent = `${remaining} / ${total} 處`;
       el.kpiFpm.textContent = `${fpm.toFixed(1)}`;
       el.listCountBadge.textContent = total;
-
-      if (editedCnt > 0) {
-        el.kpiEdited.innerHTML = `<span style="color:#6ee7b7;">${editedCnt} 處</span>`;
-      } else {
-        el.kpiEdited.textContent = '0 處';
-      }
+      el.kpiEdited.innerHTML = editedCnt > 0 ? `<span style="color:#6ee7b7;">${editedCnt} 處</span>` : '0 處';
     }
 
     function renderEditSummary() {
-      const cuts = state.events.filter((e) => e.action === 'cut');
-      const mutes = state.events.filter((e) => e.action === 'mute');
-      const editedCnt = cuts.length + mutes.length;
+      const edits = getNormalizedEdits(state.duration || 0);
+      const cutCnt = state.events.filter((e) => e.action === 'cut').length;
+      const muteCnt = state.events.filter((e) => e.action === 'mute').length;
 
-      if (editedCnt === 0) {
+      if (cutCnt + muteCnt === 0) {
         el.editSummaryBar.classList.remove('visible');
         return;
       }
 
-      const cutSec = cuts.reduce((sum, e) => sum + Math.max(0, e.endTime - e.startTime), 0);
+      const savedSec = Math.max(0, (state.duration || 0) - edits.totalOutDuration);
       const parts = [];
-      if (cuts.length) parts.push(`✂️ 剪掉 ${cuts.length} 處（省 ${cutSec.toFixed(1)} 秒）`);
-      if (mutes.length) parts.push(`🔇 消音 ${mutes.length} 處`);
+      if (cutCnt) parts.push(`✂️ 剪掉 ${cutCnt} 處（省 ${savedSec.toFixed(1)} 秒）`);
+      if (muteCnt) parts.push(`🔇 消音 ${muteCnt} 處`);
       el.editSummaryText.textContent = parts.join('・');
       el.editSummaryBar.classList.add('visible');
+    }
+
+    function renderExportFooter() {
+      if (!state.duration || state.rawFrames.length === 0) {
+        el.exportFooterMeta.textContent = '等待分析完成';
+        el.exportFooterEst.textContent = '';
+        el.exportFooterBtn.disabled = true;
+        return;
+      }
+
+      const edits = getNormalizedEdits(state.duration);
+      const cutCnt = state.events.filter((e) => e.action === 'cut').length;
+      const muteCnt = state.events.filter((e) => e.action === 'mute').length;
+      const editedCnt = cutCnt + muteCnt;
+
+      el.exportFooterBtn.disabled = false;
+      el.exportFooterBtn.textContent = state.isAudioOnly ? '⬇ 匯出修改後音檔 (.wav)' : '⬇ 匯出修改後影片／音檔';
+      el.exportFooterMeta.textContent = editedCnt > 0 ? `準備套用 ${editedCnt} 處修改` : '尚未標記修改（仍可匯出原檔）';
+      el.exportFooterEst.textContent = `預計長度 ${fmtShort(edits.totalOutDuration)}`;
     }
 
     function renderFillerList() {
@@ -2086,7 +2505,6 @@
       }).join('');
     }
 
-    // 使用事件委派處理清單內所有按鈕點擊
     el.fillerList.addEventListener('click', (e) => {
       const actBtn = e.target.closest('[data-act]');
       if (actBtn) {
@@ -2136,7 +2554,6 @@
       refreshAllUI();
     });
 
-    // 底部波形快速編輯列
     function updateQuickEditBar() {
       const ev = getEventById(state.selectedEventId);
       if (!ev) {
@@ -2215,7 +2632,7 @@
       }
     }
 
-    // ========= 10. 互動可縮放波形時間軸（區分保留／消音／剪掉） =========
+    // ========= 10. 互動可縮放波形時間軸 =========
     function resizeAndDrawTimeline() {
       const containerW = el.timelineScroll.clientWidth || 300;
       const targetW = Math.max(containerW, Math.round(containerW * state.zoom));
@@ -2244,7 +2661,6 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // 刻度列
       ctx.fillStyle = '#121622';
       ctx.fillRect(0, 0, W, rulerH);
       ctx.strokeStyle = 'rgba(255,255,255,0.08)';
@@ -2272,14 +2688,12 @@
         }
       }
 
-      // 中心基線
       ctx.strokeStyle = 'rgba(255,255,255,0.06)';
       ctx.beginPath();
       ctx.moveTo(0, midY);
       ctx.lineTo(W, midY);
       ctx.stroke();
 
-      // 聲波
       if (state.waveformPeaks.length > 0) {
         const n = state.waveformPeaks.length;
         const barW = W / n;
@@ -2291,7 +2705,6 @@
         }
       }
 
-      // 贅字色塊（依狀態顯示不同樣式）
       if (dur > 0 && state.events.length > 0) {
         for (const ev of state.events) {
           const x1 = (ev.startTime / dur) * W;
@@ -2304,7 +2717,6 @@
             ctx.fillRect(x1, waveTop, blockW, waveH);
             ctx.fillStyle = '#38bdf8';
             ctx.fillRect(x1, waveTop, blockW, 4);
-            // 靜音水平線提示
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
             ctx.setLineDash([4, 3]);
             ctx.beginPath();
@@ -2319,7 +2731,6 @@
             ctx.clip();
             ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
             ctx.fillRect(x1, waveTop, blockW, waveH);
-            // 斜線刪除紋理
             ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
             ctx.lineWidth = 1.2;
             for (let d = -waveH; d < blockW + waveH; d += 8) {
@@ -2346,7 +2757,6 @@
         }
       }
 
-      // 播放進度線 Playhead
       if (dur > 0) {
         const curX = (el.mediaPlayer.currentTime / dur) * W;
         ctx.strokeStyle = '#818cf8';
@@ -2371,8 +2781,6 @@
       if (dur <= 0) return;
       const rect = el.timelineCanvas.getBoundingClientRect();
       const clickSec = ((e.clientX - rect.left) / rect.width) * dur;
-
-      // 依縮放比例決定點擊感應寬度
       const hitPad = Math.max(0.18, (dur / rect.width) * 6);
       const hit = state.events.find(
         (ev) => clickSec >= ev.startTime - hitPad && clickSec <= ev.endTime + hitPad
@@ -2424,7 +2832,7 @@
       window.addEventListener('resize', resizeAndDrawTimeline);
     }
 
-    // ========= 11. 60fps 即時預覽引擎（消音與無縫跳過剪掉） =========
+    // ========= 11. 60fps 即時預覽引擎 =========
     function startPlaybackLoop() {
       if (state.rafId) cancelAnimationFrame(state.rafId);
 
@@ -2442,7 +2850,6 @@
         let cur = el.mediaPlayer.currentTime;
 
         if (state.previewEdits && state.events.length > 0) {
-          // 1. 檢查是否進入「剪掉」片段 -> 無縫跳轉至結束點
           const nowMs = performance.now();
           let cutTarget = null;
           let guard = 0;
@@ -2470,7 +2877,6 @@
             }
           }
 
-          // 2. 檢查是否位於「消音」片段 -> 動態靜音
           const inMute = state.events.some(
             (ev) => ev.action === 'mute' && cur >= ev.startTime && cur < ev.endTime
           );
@@ -2484,11 +2890,9 @@
           applyEffectiveAudioState();
         }
 
-        // 更新時間與滑順播放頭
         el.curTimeText.textContent = fmtTime(cur);
         drawTimeline();
 
-        // 縮放時跟隨播放頭捲動
         if (state.zoom > 1 && dur > 0) {
           const totalW = el.timelineInner.clientWidth;
           const viewW = el.timelineScroll.clientWidth;
@@ -2504,7 +2908,7 @@
       state.rafId = requestAnimationFrame(tick);
     }
 
-    // ========= 12. 播放器控制（±5s、音量、預覽開關、鍵盤） =========
+    // ========= 12. 播放器控制 =========
     function seekAndPlay(sec) {
       const dur = state.duration || el.mediaPlayer.duration || 0;
       el.mediaPlayer.currentTime = Math.max(0, Math.min(dur, sec));
@@ -2587,14 +2991,17 @@
       updateVolumeUI();
     });
 
-    // 鍵盤控制：← / → 跳轉 5 秒、Space 播放暫停、Esc 關閉設定
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Escape' && el.settingsBackdrop.classList.contains('open')) {
-        el.settingsBackdrop.classList.remove('open');
+      if (e.code === 'Escape') {
+        if (el.settingsBackdrop.classList.contains('open')) {
+          el.settingsBackdrop.classList.remove('open');
+        } else if (el.exportBackdrop.classList.contains('open') && !state.isExporting) {
+          closeExportModal();
+        }
         return;
       }
       if (!el.studioView.classList.contains('active')) return;
-      if (el.settingsBackdrop.classList.contains('open')) return;
+      if (el.settingsBackdrop.classList.contains('open') || el.exportBackdrop.classList.contains('open')) return;
       const tag = document.activeElement ? document.activeElement.tagName : '';
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
 
@@ -2638,7 +3045,6 @@
       }
     });
 
-    // timeupdate 用於低頻同步高亮目前播放中的卡片
     el.mediaPlayer.addEventListener('timeupdate', () => {
       const cur = el.mediaPlayer.currentTime;
       if (el.mediaPlayer.paused) {
@@ -2734,13 +3140,589 @@
         ]);
       }
       const csv = '\uFEFF' + rows.map((r) => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `FillerCoach_Edits_${Date.now()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `${getExportBaseName()}_時間表.csv`);
+    });
+
+    // ========= 14. 第 3 階段：純瀏覽器音檔／影片匯出合成引擎 =========
+    function pickBestVideoMime() {
+      if (typeof MediaRecorder === 'undefined') return null;
+      const candidates = [
+        { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', label: 'MP4' },
+        { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4', label: 'MP4' },
+        { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
+        { mime: 'video/webm;codecs=vp9,opus', ext: 'webm', label: 'WebM' },
+        { mime: 'video/webm;codecs=vp8,opus', ext: 'webm', label: 'WebM' },
+        { mime: 'video/webm', ext: 'webm', label: 'WebM' },
+      ];
+      for (const c of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported(c.mime)) return c;
+        } catch (_) {}
+      }
+      return { mime: '', ext: 'webm', label: 'WebM' };
+    }
+
+    function updateExportModeUI() {
+      const isVid = state.exportMode === 'video' && !state.isAudioOnly;
+      el.optAudioBtn.classList.toggle('selected', !isVid);
+      el.optVideoBtn.classList.toggle('selected', isVid);
+      el.optVideoBtn.disabled = state.isAudioOnly;
+      el.videoQualityField.style.display = isVid ? 'block' : 'none';
+      el.videoSpeedNote.style.display = isVid ? 'block' : 'none';
+
+      const mimeInfo = pickBestVideoMime();
+      el.videoFormatBadge.textContent = mimeInfo ? mimeInfo.label : '不支援';
+    }
+
+    function openExportModal() {
+      if (!state.mediaFile || !state.duration) return;
+      el.mediaPlayer.pause();
+
+      const edits = getNormalizedEdits(state.duration);
+      const cutCnt = state.events.filter((e) => e.action === 'cut').length;
+      const muteCnt = state.events.filter((e) => e.action === 'mute').length;
+      const savedSec = Math.max(0, state.duration - edits.totalOutDuration);
+
+      if (cutCnt + muteCnt === 0) {
+        el.exportSummaryBox.innerHTML =
+          `原始長度 <strong>${fmtShort(state.duration)}</strong>。<br/>目前尚未標記任何「消音」或「剪掉」區段，仍可直接匯出原始內容。`;
+      } else {
+        el.exportSummaryBox.innerHTML =
+          `原始長度 <strong>${fmtShort(state.duration)}</strong> → 預計輸出 <strong>${fmtShort(edits.totalOutDuration)}</strong><br/>` +
+          `將套用：<strong>剪掉 ${cutCnt} 處</strong>（節省 ${savedSec.toFixed(1)} 秒）、<strong>消音 ${muteCnt} 處</strong>`;
+      }
+
+      // 預設模式：影片檔預設推薦影片，純音訊預設音檔
+      state.exportMode = state.isAudioOnly ? 'audio' : 'video';
+      const mimeInfo = pickBestVideoMime();
+      if (!state.isAudioOnly && (!mimeInfo || typeof HTMLCanvasElement.prototype.captureStream !== 'function')) {
+        state.exportMode = 'audio';
+      }
+
+      el.exportSetupPane.style.display = 'block';
+      el.exportProgressPane.style.display = 'none';
+      el.exportDonePane.style.display = 'none';
+      el.closeExportBtn.disabled = false;
+      updateExportModeUI();
+      el.exportBackdrop.classList.add('open');
+    }
+
+    function closeExportModal() {
+      if (state.isExporting) return;
+      el.exportBackdrop.classList.remove('open');
+    }
+
+    function setExportProgress(pct, label, timeLeftSec = null) {
+      const p = Math.max(0, Math.min(100, Math.round(pct)));
+      el.exportStageLabel.textContent = label;
+      el.exportPctText.textContent = `${p}%`;
+      el.exportBarFill.style.width = `${p}%`;
+      if (timeLeftSec !== null && isFinite(timeLeftSec)) {
+        el.exportTimeLeftText.textContent = `預估剩餘時間：約 ${fmtShort(Math.max(0, timeLeftSec))}（請保持此分頁開啟）`;
+      }
+    }
+
+    function showExportDone(blob, filename, detailText) {
+      state.lastExportBlob = blob;
+      state.lastExportName = filename;
+      el.exportProgressPane.style.display = 'none';
+      el.exportDonePane.style.display = 'block';
+      el.closeExportBtn.disabled = false;
+      el.exportDoneTitle.textContent = '匯出完成！';
+      el.exportDoneMeta.innerHTML =
+        `檔名：<strong>${filename}</strong><br/>大小：<strong>${fmtBytes(blob.size)}</strong>${detailText ? `<br/>${detailText}` : ''}`;
+      triggerDownload(blob, filename);
+    }
+
+    // 核心音訊裁切＋淡入淡出防爆音合成（維持原始高採樣率與聲道數）
+    function buildEditedAudioBuffer(audioCtx, srcBuffer, edits, fadeMs = 20) {
+      const sr = srcBuffer.sampleRate;
+      const srcLen = srcBuffer.length;
+      const chCount = srcBuffer.numberOfChannels;
+      const fadeFrames = Math.max(0, Math.round((fadeMs / 1000) * sr));
+
+      const keptWithFrames = [];
+      let totalOutFrames = 0;
+
+      for (const seg of edits.kept) {
+        const inStart = Math.max(0, Math.min(srcLen, Math.round(seg.origStart * sr)));
+        const inEnd = Math.max(inStart, Math.min(srcLen, Math.round(seg.origEnd * sr)));
+        const segLen = inEnd - inStart;
+        if (segLen <= 0) continue;
+        keptWithFrames.push({
+          ...seg,
+          inStart,
+          inEnd,
+          outFrameStart: totalOutFrames,
+          segLen,
+        });
+        totalOutFrames += segLen;
+      }
+
+      if (totalOutFrames <= 0) {
+        throw new Error('所有片段都被剪掉了，請至少保留一段內容再匯出。');
+      }
+
+      const outBuffer = audioCtx.createBuffer(chCount, totalOutFrames, sr);
+      const muteRanges = edits.mutes.map(([ms, me]) => [
+        Math.max(0, Math.round(ms * sr)),
+        Math.min(srcLen, Math.round(me * sr)),
+      ]);
+
+      for (let ch = 0; ch < chCount; ch++) {
+        const srcData = srcBuffer.getChannelData(ch);
+        const outData = outBuffer.getChannelData(ch);
+
+        for (let si = 0; si < keptWithFrames.length; si++) {
+          const seg = keptWithFrames[si];
+          const { inStart, inEnd, outFrameStart, segLen } = seg;
+
+          outData.set(srcData.subarray(inStart, inEnd), outFrameStart);
+
+          // 消音區段：平滑淡出 -> 靜音 -> 平滑淡入
+          for (const [mStart, mEnd] of muteRanges) {
+            const zoneStart = mStart - fadeFrames;
+            const zoneEnd = mEnd + fadeFrames;
+            if (zoneEnd <= inStart || zoneStart >= inEnd) continue;
+
+            const loopStart = Math.max(inStart, zoneStart);
+            const loopEnd = Math.min(inEnd, zoneEnd);
+            for (let idx = loopStart; idx < loopEnd; idx++) {
+              let gain = 1.0;
+              if (idx >= mStart && idx < mEnd) {
+                gain = 0.0;
+              } else if (idx < mStart && fadeFrames > 0) {
+                const t = (idx - zoneStart) / fadeFrames;
+                gain = 0.5 * (1 + Math.cos(Math.PI * t));
+              } else if (idx >= mEnd && fadeFrames > 0) {
+                const t = (idx - mEnd) / fadeFrames;
+                gain = 0.5 * (1 - Math.cos(Math.PI * t));
+              }
+              outData[outFrameStart + (idx - inStart)] *= gain;
+            }
+          }
+
+          // 剪接邊界：微淡入淡出防喀喀爆音
+          const localFade = Math.min(fadeFrames, Math.floor(segLen / 2));
+          if (localFade > 0) {
+            if (si > 0) {
+              for (let k = 0; k < localFade; k++) {
+                const t = k / localFade;
+                outData[outFrameStart + k] *= 0.5 * (1 - Math.cos(Math.PI * t));
+              }
+            }
+            if (si < keptWithFrames.length - 1) {
+              const tailStart = outFrameStart + segLen - localFade;
+              for (let k = 0; k < localFade; k++) {
+                const t = k / localFade;
+                outData[tailStart + k] *= 0.5 * (1 + Math.cos(Math.PI * t));
+              }
+            }
+          }
+        }
+      }
+
+      return { outBuffer, keptWithFrames };
+    }
+
+    function encodeAudioBufferToWav(audioBuffer) {
+      const chCount = audioBuffer.numberOfChannels;
+      const sr = audioBuffer.sampleRate;
+      const numFrames = audioBuffer.length;
+      const bytesPerSample = 2;
+      const blockAlign = chCount * bytesPerSample;
+      const dataSize = numFrames * blockAlign;
+      const arrayBuffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(arrayBuffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, chCount, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, sr * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      const channels = [];
+      for (let c = 0; c < chCount; c++) channels.push(audioBuffer.getChannelData(c));
+
+      let offset = 44;
+      for (let i = 0; i < numFrames; i++) {
+        for (let c = 0; c < chCount; c++) {
+          let s = channels[c][i];
+          if (s > 1) s = 1;
+          else if (s < -1) s = -1;
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+
+      return new Blob([arrayBuffer], { type: 'audio/wav' });
+    }
+
+    function cleanupExportResources() {
+      if (state.activeExportOsc) {
+        try { state.activeExportOsc.stop(); } catch (_) {}
+        state.activeExportOsc = null;
+      }
+      if (state.activeExportRecorder && state.activeExportRecorder.state !== 'inactive') {
+        try { state.activeExportRecorder.stop(); } catch (_) {}
+      }
+      state.activeExportRecorder = null;
+      if (state.activeExportVideo) {
+        try {
+          state.activeExportVideo.pause();
+          state.activeExportVideo.removeAttribute('src');
+          state.activeExportVideo.load();
+        } catch (_) {}
+        state.activeExportVideo = null;
+      }
+      if (state.activeExportStream) {
+        try {
+          state.activeExportStream.getTracks().forEach((t) => t.stop());
+        } catch (_) {}
+        state.activeExportStream = null;
+      }
+      if (state.activeExportCtx) {
+        try { state.activeExportCtx.close().catch(() => {}); } catch (_) {}
+        state.activeExportCtx = null;
+      }
+    }
+
+    async function runAudioExport(fadeMs) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      state.activeExportCtx = audioCtx;
+
+      el.exportPreviewBox.classList.remove('show');
+      el.exportTimeLeftText.textContent = '正在處理高音質音軌，通常只需幾秒鐘...';
+      setExportProgress(15, '讀取原始音軌中...');
+      await new Promise((r) => setTimeout(r, 30));
+
+      const rawBuf = await state.mediaFile.arrayBuffer();
+      const srcBuffer = await decodeAudioCompat(audioCtx, rawBuf);
+      if (state.exportAbort) return;
+
+      setExportProgress(48, '剪接並套用淡入淡出防爆音...');
+      await new Promise((r) => setTimeout(r, 20));
+
+      const edits = getNormalizedEdits(srcBuffer.duration);
+      const { outBuffer } = buildEditedAudioBuffer(audioCtx, srcBuffer, edits, fadeMs);
+      if (state.exportAbort) return;
+
+      setExportProgress(80, '編碼輸出 WAV 檔案...');
+      await new Promise((r) => setTimeout(r, 20));
+
+      const wavBlob = encodeAudioBufferToWav(outBuffer);
+      if (state.exportAbort) return;
+
+      setExportProgress(100, '完成！');
+      const outName = `${getExportBaseName()}_已修剪.wav`;
+      showExportDone(
+        wavBlob,
+        outName,
+        `格式：${outBuffer.sampleRate} Hz・${outBuffer.numberOfChannels === 1 ? '單聲道' : '立體聲'} WAV・長度 ${fmtShort(outBuffer.duration)}`
+      );
+    }
+
+    function waitSeek(video, targetTime) {
+      return new Promise((resolve) => {
+        const clamped = Math.max(0, Math.min(Math.max(0, (video.duration || targetTime) - 0.01), targetTime));
+        if (Math.abs(video.currentTime - clamped) < 0.02 && video.readyState >= 2) {
+          resolve();
+          return;
+        }
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          video.removeEventListener('seeked', finish);
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(finish, 2000);
+        video.addEventListener('seeked', finish, { once: true });
+        video.currentTime = clamped;
+      });
+    }
+
+    function nextFrameOrTimeout(ms = 70) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        const timer = setTimeout(done, ms);
+        requestAnimationFrame(() => {
+          clearTimeout(timer);
+          done();
+        });
+      });
+    }
+
+    async function runVideoExport(fadeMs, quality) {
+      const mimeInfo = pickBestVideoMime();
+      if (!mimeInfo || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
+        throw new Error('目前瀏覽器不支援網頁端合成影片，請改用「音檔 WAV」下載，或換用最新版 Chrome／Safari。');
+      }
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      state.activeExportCtx = audioCtx;
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume().catch(() => {});
+      }
+
+      el.exportPreviewBox.classList.add('show');
+      setExportProgress(4, '準備原始音軌與影片解碼...');
+      el.exportTimeLeftText.textContent = '請保持此分頁開啟，勿切換 App 或鎖定螢幕。';
+
+      const rawBuf = await state.mediaFile.arrayBuffer();
+      const srcBuffer = await decodeAudioCompat(audioCtx, rawBuf);
+      if (state.exportAbort) return;
+
+      const edits = getNormalizedEdits(srcBuffer.duration);
+      const { outBuffer, keptWithFrames } = buildEditedAudioBuffer(audioCtx, srcBuffer, edits, fadeMs);
+      if (state.exportAbort) return;
+
+      // 建立獨立隱藏影片元素，避免干擾主播放器
+      const expVid = document.createElement('video');
+      state.activeExportVideo = expVid;
+      expVid.muted = true;
+      expVid.playsInline = true;
+      expVid.setAttribute('playsinline', '');
+      expVid.setAttribute('webkit-playsinline', '');
+      expVid.preload = 'auto';
+      expVid.src = state.mediaUrl;
+      expVid.load();
+
+      await new Promise((resolve, reject) => {
+        if (expVid.readyState >= 1) { resolve(); return; }
+        const onOk = () => { cleanup(); resolve(); };
+        const onErr = () => { cleanup(); reject(new Error('無法讀取影片畫面，請確認檔案格式。')); };
+        const timer = setTimeout(() => { cleanup(); resolve(); }, 4000);
+        const cleanup = () => {
+          expVid.removeEventListener('loadedmetadata', onOk);
+          expVid.removeEventListener('error', onErr);
+          clearTimeout(timer);
+        };
+        expVid.addEventListener('loadedmetadata', onOk);
+        expVid.addEventListener('error', onErr);
+      });
+      if (state.exportAbort) return;
+
+      if (!expVid.videoWidth || !expVid.videoHeight) {
+        throw new Error('這個檔案沒有偵測到視訊畫面軌道，請改選「音檔 WAV」匯出。');
+      }
+
+      // 輸出解析度（確保寬高皆為偶數，相容 MP4/H.264 編碼）
+      const maxLongSide = quality === 'original' ? 1920 : 1280;
+      const scale = Math.min(1, maxLongSide / Math.max(expVid.videoWidth, expVid.videoHeight));
+      const outW = Math.max(2, Math.floor((expVid.videoWidth * scale) / 2) * 2);
+      const outH = Math.max(2, Math.floor((expVid.videoHeight * scale) / 2) * 2);
+
+      const canvas = el.exportPreviewCanvas;
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+
+      // 預先跳至第一段並畫出首幀，避免開頭黑畫面
+      await waitSeek(expVid, keptWithFrames[0].origStart);
+      ctx.drawImage(expVid, 0, 0, outW, outH);
+      if (state.exportAbort) return;
+
+      // 建立合成串流（Canvas 畫面 + 已修剪防爆音音軌）
+      const dest = audioCtx.createMediaStreamDestination();
+      const keepAliveGain = audioCtx.createGain();
+      keepAliveGain.gain.value = 0;
+      const keepAliveOsc = audioCtx.createOscillator();
+      state.activeExportOsc = keepAliveOsc;
+      keepAliveOsc.connect(keepAliveGain);
+      keepAliveGain.connect(dest);
+      keepAliveOsc.start();
+
+      const canvasStream = canvas.captureStream(30);
+      const combined = new MediaStream([
+        ...canvasStream.getVideoTracks(),
+        ...dest.stream.getAudioTracks(),
+      ]);
+      state.activeExportStream = combined;
+
+      const recOpts = {
+        videoBitsPerSecond: outW * outH >= 1280 * 720 ? 3500000 : 2000000,
+        audioBitsPerSecond: 128000,
+      };
+      if (mimeInfo.mime) recOpts.mimeType = mimeInfo.mime;
+
+      const recorder = new MediaRecorder(combined, recOpts);
+      state.activeExportRecorder = recorder;
+      const chunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const stopPromise = new Promise((resolve) => {
+        recorder.onstop = resolve;
+      });
+
+      const totalOutDur = outBuffer.duration;
+      recorder.start(250);
+
+      for (let si = 0; si < keptWithFrames.length; si++) {
+        if (state.exportAbort) break;
+        const seg = keptWithFrames[si];
+        const segOffsetSec = seg.outFrameStart / outBuffer.sampleRate;
+        const segDurSec = seg.segLen / outBuffer.sampleRate;
+
+        if (si > 0) {
+          // 切換剪接點時暫停錄影，等畫面定位完成再同步恢復，徹底避免影音累積不同步
+          if (recorder.state === 'recording') {
+            try { recorder.pause(); } catch (_) {}
+          }
+          expVid.pause();
+          await waitSeek(expVid, seg.origStart);
+          ctx.drawImage(expVid, 0, 0, outW, outH);
+          if (state.exportAbort) break;
+          if (recorder.state === 'paused') {
+            try { recorder.resume(); } catch (_) {}
+          }
+        }
+
+        const audioSrc = audioCtx.createBufferSource();
+        audioSrc.buffer = outBuffer;
+        audioSrc.connect(dest);
+
+        expVid.playbackRate = 1.0;
+        await expVid.play().catch(() => {});
+        await nextFrameOrTimeout(50);
+        if (state.exportAbort) {
+          try { audioSrc.stop(); } catch (_) {}
+          break;
+        }
+
+        const segAudioStart = audioCtx.currentTime;
+        audioSrc.start(segAudioStart, segOffsetSec, segDurSec);
+
+        while (!state.exportAbort) {
+          const elapsed = audioCtx.currentTime - segAudioStart;
+          if (expVid.readyState >= 2) {
+            ctx.drawImage(expVid, 0, 0, outW, outH);
+          }
+          if (expVid.currentTime >= seg.origEnd && !expVid.paused) {
+            expVid.pause();
+          }
+          const overallDone = seg.outStart + Math.min(elapsed, segDurSec);
+          setExportProgress(
+            (overallDone / totalOutDur) * 100,
+            `合成影片中（第 ${si + 1} / ${keptWithFrames.length} 段）`,
+            totalOutDur - overallDone
+          );
+          if (elapsed >= segDurSec - 0.005) break;
+          await nextFrameOrTimeout(70);
+        }
+
+        try { audioSrc.stop(); } catch (_) {}
+        expVid.pause();
+      }
+
+      if (state.exportAbort) return;
+
+      setExportProgress(99, '封裝影片檔案中...', 0);
+      await new Promise((r) => setTimeout(r, 100));
+      if (recorder.state !== 'inactive') {
+        recorder.stop();
+      }
+      await stopPromise;
+      if (state.exportAbort) return;
+
+      const finalType = mimeInfo.mime ? mimeInfo.mime.split(';')[0] : `video/${mimeInfo.ext}`;
+      const videoBlob = new Blob(chunks, { type: finalType });
+      if (videoBlob.size === 0) {
+        throw new Error('合成的影片內容為空，請改試「音檔 WAV」或換用新版 Chrome 瀏覽器。');
+      }
+
+      const outName = `${getExportBaseName()}_已修剪.${mimeInfo.ext}`;
+      showExportDone(
+        videoBlob,
+        outName,
+        `格式：${outW}×${outH} ${mimeInfo.label}・長度 ${fmtShort(totalOutDur)}`
+      );
+    }
+
+    async function handleStartExport() {
+      if (state.isExporting || !state.mediaFile) return;
+      state.isExporting = true;
+      state.exportAbort = false;
+
+      el.exportSetupPane.style.display = 'none';
+      el.exportDonePane.style.display = 'none';
+      el.exportProgressPane.style.display = 'block';
+      el.closeExportBtn.disabled = true;
+
+      const fadeMs = parseInt(el.fadeSelect.value, 10) || 0;
+      const quality = el.qualitySelect.value;
+
+      try {
+        if (state.exportMode === 'video' && !state.isAudioOnly) {
+          await runVideoExport(fadeMs, quality);
+        } else {
+          await runAudioExport(fadeMs);
+        }
+      } catch (err) {
+        if (!state.exportAbort) {
+          console.error(err);
+          alert(`匯出失敗：${err.message}`);
+        }
+        el.exportProgressPane.style.display = 'none';
+        el.exportSetupPane.style.display = 'block';
+        el.closeExportBtn.disabled = false;
+      } finally {
+        cleanupExportResources();
+        state.isExporting = false;
+      }
+    }
+
+    el.exportTopBtn.addEventListener('click', openExportModal);
+    el.exportFooterBtn.addEventListener('click', openExportModal);
+    el.closeExportBtn.addEventListener('click', closeExportModal);
+    el.doneCloseBtn.addEventListener('click', closeExportModal);
+    el.exportBackdrop.addEventListener('click', (e) => {
+      if (e.target === el.exportBackdrop && !state.isExporting) closeExportModal();
+    });
+    el.optAudioBtn.addEventListener('click', () => {
+      state.exportMode = 'audio';
+      updateExportModeUI();
+    });
+    el.optVideoBtn.addEventListener('click', () => {
+      if (state.isAudioOnly) return;
+      state.exportMode = 'video';
+      updateExportModeUI();
+    });
+    el.startExportBtn.addEventListener('click', handleStartExport);
+    el.cancelExportBtn.addEventListener('click', () => {
+      state.exportAbort = true;
+      cleanupExportResources();
+      state.isExporting = false;
+      el.exportProgressPane.style.display = 'none';
+      el.exportSetupPane.style.display = 'block';
+      el.closeExportBtn.disabled = false;
+    });
+    el.redownloadBtn.addEventListener('click', () => {
+      if (state.lastExportBlob && state.lastExportName) {
+        triggerDownload(state.lastExportBlob, state.lastExportName);
+      }
     });
 
     // ========= 啟動初始化 =========
