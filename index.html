@@ -331,16 +331,8 @@
       place-items: center;
       font-size: 1.7rem;
     }
-    .dz-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .dz-sub {
-      font-size: 0.85rem;
-      color: var(--text-dim);
-      margin-bottom: 20px;
-    }
+    .dz-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
+    .dz-sub { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 20px; }
     .dz-cta {
       display: inline-flex;
       align-items: center;
@@ -365,7 +357,7 @@
 
     .studio-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.52fr) minmax(330px, 0.98fr);
+      grid-template-columns: minmax(0, 1.44fr) minmax(350px, 1.06fr);
       gap: 14px;
       align-items: stretch;
     }
@@ -430,7 +422,6 @@
       height: 1px;
     }
 
-    /* Live Edit Preview HUD Badge */
     #previewToast {
       position: absolute;
       top: 12px;
@@ -459,7 +450,6 @@
       color: #fecdd3;
     }
 
-    /* Audio-only visualizer */
     .audio-visual {
       display: none;
       flex-direction: column;
@@ -495,7 +485,6 @@
       100% { height: 42px; }
     }
 
-    /* Scanning Overlay */
     #scanOverlay {
       position: absolute;
       inset: 0;
@@ -711,14 +700,13 @@
     .inspector-body {
       flex: 1;
       overflow-y: auto;
-      max-height: 430px;
+      max-height: 465px;
       padding: 12px;
     }
     @media (max-width: 980px) {
-      .inspector-body { max-height: 390px; }
+      .inspector-body { max-height: 460px; }
     }
 
-    /* Sticky Export Footer inside Inspector */
     .inspector-footer {
       border-top: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.025);
@@ -754,16 +742,12 @@
       transition: filter 0.15s, opacity 0.15s;
     }
     .export-cta-btn:hover:not(:disabled) { filter: brightness(1.1); }
-    .export-cta-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
+    .export-cta-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
 
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Interactive Filler Edit Card */
+    /* Interactive Filler Edit Card with Local Waveform Trimmer */
     .filler-card {
       padding: 11px 12px;
       border-radius: 10px;
@@ -771,7 +755,7 @@
       border: 1px solid var(--border);
       margin-bottom: 9px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
     .filler-card:hover {
       border-color: rgba(255, 255, 255, 0.22);
@@ -780,17 +764,19 @@
     .filler-card.selected {
       border-color: var(--accent-hover);
       box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.45);
-      background: #1d2336;
+      background: #1a2033;
+      cursor: default;
     }
     .filler-card.active-play { box-shadow: 0 0 0 1.5px var(--filler); }
     .filler-card.act-mute { border-left: 3px solid var(--mute); }
-    .filler-card.act-cut { border-left: 3px solid var(--cut); opacity: 0.86; }
+    .filler-card.act-cut { border-left: 3px solid var(--cut); }
 
     .fc-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      cursor: pointer;
     }
     .fc-left {
       display: flex;
@@ -864,70 +850,173 @@
       color: #fda4af;
     }
 
+    /* ========= Mini Waveform Trimmer inside Expanded Card ========= */
     .trim-box {
       display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
     }
     .filler-card.selected .trim-box { display: block; }
-    .trim-row {
+
+    .mini-wave-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 7px;
-      font-size: 0.76rem;
+      margin-bottom: 6px;
+      font-size: 0.74rem;
       color: var(--text-dim);
     }
-    .trim-stepper {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .step-btn {
+    .mini-reset-link {
       appearance: none;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-panel);
-      color: var(--text);
-      height: 26px;
-      padding: 0 8px;
-      border-radius: 6px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .step-btn:hover { background: var(--bg-hover); }
-    .trim-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--text);
-      min-width: 56px;
-      text-align: center;
-      font-weight: 700;
-    }
-    .trim-footer {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .trim-footer button {
-      flex: 1;
-      appearance: none;
-      border: 1px solid var(--border-strong);
-      background: rgba(99, 102, 241, 0.16);
-      color: #c7d2fe;
-      height: 30px;
-      border-radius: 7px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .trim-footer button.secondary {
-      flex: 0.65;
+      border: none;
       background: transparent;
       color: var(--text-dim);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 5px;
     }
-    .trim-footer button:hover { filter: brightness(1.15); }
+    .mini-reset-link:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+
+    .mini-wave-shell {
+      position: relative;
+      width: 100%;
+      height: 86px;
+      border-radius: 9px;
+      background: #090c14;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .mini-wave-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Mini progress bar right under local waveform */
+    .mini-player-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .mini-play-btn {
+      appearance: none;
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      background: rgba(99, 102, 241, 0.2);
+      color: #e0e7ff;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mini-play-btn:hover { background: rgba(99, 102, 241, 0.32); }
+    .mini-prog-track {
+      position: relative;
+      flex: 1;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .mini-prog-rail {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .mini-prog-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      opacity: 0.55;
+    }
+    .mini-prog-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: #a5b4fc;
+      border-radius: 999px;
+    }
+    .mini-prog-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(99, 102, 241, 0.9);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .mini-time-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      min-width: 46px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Per-item Fade Out / Fade In Controls */
+    .fade-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: rgba(9, 12, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .fade-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fade-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .fade-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #a5b4fc;
+      font-weight: 700;
+    }
+    .fade-slider {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 4px;
+    }
+    .fade-hint {
+      margin-top: 6px;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
 
     .empty-msg {
       text-align: center;
@@ -1146,7 +1235,7 @@
       line-height: 1.48;
     }
 
-    /* ========= Export Modal (Phase 3) ========= */
+    /* ========= Export Modal ========= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1221,10 +1310,7 @@
       background: rgba(99, 102, 241, 0.14);
       box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35);
     }
-    .format-card:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
+    .format-card:disabled { opacity: 0.42; cursor: not-allowed; }
     .fc-title { font-size: 0.92rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .fc-badge {
       font-size: 0.68rem;
@@ -1236,14 +1322,8 @@
     }
     .fc-desc { font-size: 0.76rem; color: var(--text-dim); line-height: 1.4; }
 
-    .export-opts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .opt-field {
       margin-bottom: 14px;
-    }
-    @media (max-width: 460px) {
-      .export-opts-grid { grid-template-columns: 1fr; }
     }
     .opt-field label {
       display: block;
@@ -1254,13 +1334,13 @@
     }
     .export-select {
       width: 100%;
-      height: 36px;
+      height: 38px;
       border-radius: 8px;
       border: 1px solid var(--border-strong);
       background: #0c0f18;
       color: var(--text);
       padding: 0 10px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 600;
     }
 
@@ -1288,11 +1368,7 @@
       justify-content: center;
     }
     .export-preview-box.show { display: flex; }
-    #exportPreviewCanvas {
-      max-width: 100%;
-      max-height: 100%;
-      display: block;
-    }
+    #exportPreviewCanvas { max-width: 100%; max-height: 100%; display: block; }
 
     .export-progress-info {
       display: flex;
@@ -1301,10 +1377,7 @@
       font-size: 0.82rem;
       margin-bottom: 8px;
     }
-    .export-done-box {
-      text-align: center;
-      padding: 14px 8px 6px;
-    }
+    .export-done-box { text-align: center; padding: 14px 8px 6px; }
     .export-done-icon {
       width: 52px;
       height: 52px;
@@ -1316,14 +1389,9 @@
       font-size: 1.5rem;
       margin: 0 auto 12px;
     }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .modal-actions button { flex: 1; height: 40px; justify-content: center; }
 
-    /* Mobile spacing polish */
     @media (max-width: 600px) {
       .kpi-cell { padding: 10px 8px; }
       .kpi-value { font-size: 1.04rem; }
@@ -1334,6 +1402,7 @@
       .timeline-inner { height: 112px; }
       .dropzone { padding: 34px 18px; }
       .act-btn { height: 34px; }
+      .mini-wave-shell { height: 92px; }
     }
   </style>
 </head>
@@ -1405,7 +1474,7 @@
 
     <div class="hero">
       <h1>自動找出並處理影片中的<br /><span>贅字與贅詞</span></h1>
-      <p>上傳影片或錄音檔，系統會自動標記「嗯、啊、那個、就是」等贅字與贅詞，並讓你逐一消音、剪掉後直接下載。</p>
+      <p>上傳影片或錄音檔，系統會自動標記「嗯、啊、那個、就是」等贅字與贅詞，直接拖曳聲波就能消音、剪掉並下載。</p>
 
       <div id="dropzone" class="dropzone" role="button" tabindex="0">
         <div class="dz-circle">🎬</div>
@@ -1436,7 +1505,7 @@
               <span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
             <div style="font-weight:700;font-size:0.95rem;" id="audioTitle">純音訊模式</div>
-            <div style="font-size:0.78rem;color:var(--text-dim);">點擊下方波形或右側清單即可跳轉試聽與修改</div>
+            <div style="font-size:0.78rem;color:var(--text-dim);">點擊下方波形或右側清單即可拖曳聲波與試聽修改</div>
           </div>
 
           <div id="scanOverlay">
@@ -1505,7 +1574,7 @@
         <div class="inspector-body">
           <div id="listPane" class="tab-pane active">
             <div id="fillerList">
-              <div class="empty-msg">分析完成後，所有贅字與贅詞會列於此處，可逐一選擇「消音」或「剪掉」並即時試聽。</div>
+              <div class="empty-msg">分析完成後，點開任一贅字即可在局部聲波上直接拖曳範圍、調整淡出／淡入並試聽。</div>
             </div>
           </div>
 
@@ -1536,7 +1605,7 @@
     <section class="timeline-dock">
       <div class="dock-header">
         <div class="dock-title">
-          <span>波形時間軸</span>
+          <span>完整波形時間軸</span>
           <span class="legend-dot"><i style="background:var(--filler);"></i>保留</span>
           <span class="legend-dot"><i style="background:var(--mute);"></i>消音</span>
           <span class="legend-dot"><i style="background:var(--cut);"></i>剪掉</span>
@@ -1620,14 +1689,14 @@
           <span id="valPreroll" class="setting-val">0.5 秒</span>
         </div>
         <input type="range" id="sliderPreroll" min="0.0" max="2.0" step="0.1" value="0.5" />
-        <div class="setting-desc">點擊贅字標記時，往前多播放這段時間，方便聽清楚前後句。</div>
+        <div class="setting-desc">點擊底部時間軸色塊時，往前多播放這段時間，方便聽清楚前後句。</div>
       </div>
 
       <button id="resetSettingsBtn" class="icon-btn" style="justify-content:center;">↺ 恢復預設值</button>
     </aside>
   </div>
 
-  <!-- Export Modal (Phase 3: Audio & Video Synthesis) -->
+  <!-- Export Modal (Fade moved to each filler item) -->
   <div id="exportBackdrop" class="modal-backdrop">
     <div class="modal-card" role="dialog" aria-label="匯出修改後檔案">
       <div class="modal-head">
@@ -1646,27 +1715,16 @@
           </button>
           <button type="button" id="optVideoBtn" class="format-card">
             <div class="fc-title">🎬 影片 <span id="videoFormatBadge" class="fc-badge">MP4</span></div>
-            <div class="fc-desc">保留畫面並套用剪掉／消音效果（僅限影片檔）</div>
+            <div class="fc-desc">保留畫面並套用各段剪掉／消音與淡入淡出設定</div>
           </button>
         </div>
 
-        <div class="export-opts-grid">
-          <div class="opt-field">
-            <label for="fadeSelect">剪接平滑淡入淡出（防爆音）</label>
-            <select id="fadeSelect" class="export-select">
-              <option value="0">關閉</option>
-              <option value="12">12 毫秒（較俐落）</option>
-              <option value="20" selected>20 毫秒（推薦標準）</option>
-              <option value="40">40 毫秒（柔和過渡）</option>
-            </select>
-          </div>
-          <div id="videoQualityField" class="opt-field" style="display:none;">
-            <label for="qualitySelect">輸出影片畫質</label>
-            <select id="qualitySelect" class="export-select">
-              <option value="720p" selected>標準 720p（較快、檔案小）</option>
-              <option value="original">高畫質（最高 1080p）</option>
-            </select>
-          </div>
+        <div id="videoQualityField" class="opt-field" style="display:none;">
+          <label for="qualitySelect">輸出影片畫質</label>
+          <select id="qualitySelect" class="export-select">
+            <option value="720p" selected>標準 720p（較快、檔案小）</option>
+            <option value="original">高畫質（最高 1080p）</option>
+          </select>
         </div>
 
         <div id="videoSpeedNote" class="export-hint-box" style="display:none;">
@@ -1721,6 +1779,8 @@
     const HOP_SAMPLES = Math.round(SR * HOP_SEC);
     const BATCH_SIZE = 16;
     const SKIP_SEC = 5;
+    const MINI_CONTEXT_PAD = 1.8; // 每個贅字前後保留 1.8 秒上下文聲波
+    const DEFAULT_FADE_MS = 20;
 
     const DEFAULTS = {
       threshold: 0.65,
@@ -1737,11 +1797,14 @@
       mediaUrl: null,
       isAudioOnly: false,
       duration: 0,
+      pcm: null,              // 保留 16kHz 單聲道 PCM 繪製高解析局部聲波
       waveformPeaks: [],
       rawFrames: [],
-      events: [],
+      events: [],             // { id, origStart, origEnd, winStart, winEnd, startTime, endTime, peakTime, peakProb, hitCount, action, fadeOutMs, fadeInMs }
       selectedEventId: null,
+      auditionStopAt: null,   // 試聽局部片段時的自動停止時間
       previewEdits: true,
+      previewGain: 1.0,
       userMuted: false,
       userVolume: 1.0,
       lastVolume: 1.0,
@@ -1754,8 +1817,10 @@
       speeds: [1.0, 1.25, 1.5, 0.75],
       isAnalyzing: false,
       hotspotChart: null,
-      // Export states (Phase 3)
-      exportMode: 'audio',      // 'audio' | 'video'
+      // Mini waveform drag state
+      miniDrag: null,
+      // Export states
+      exportMode: 'audio',
       isExporting: false,
       exportAbort: false,
       lastExportBlob: null,
@@ -1845,7 +1910,6 @@
       optAudioBtn: document.getElementById('optAudioBtn'),
       optVideoBtn: document.getElementById('optVideoBtn'),
       videoFormatBadge: document.getElementById('videoFormatBadge'),
-      fadeSelect: document.getElementById('fadeSelect'),
       videoQualityField: document.getElementById('videoQualityField'),
       qualitySelect: document.getElementById('qualitySelect'),
       videoSpeedNote: document.getElementById('videoSpeedNote'),
@@ -1884,6 +1948,10 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
     function getExportBaseName() {
       const raw = state.mediaFile ? state.mediaFile.name : 'FillerCoach';
       const dot = raw.lastIndexOf('.');
@@ -1916,7 +1984,8 @@
     }
 
     function applyEffectiveAudioState() {
-      el.mediaPlayer.volume = state.userVolume;
+      const effVol = clamp(state.userVolume * state.previewGain, 0, 1);
+      el.mediaPlayer.volume = effVol;
       el.mediaPlayer.muted = state.userMuted || state.autoMutedByPreview;
     }
 
@@ -2007,11 +2076,14 @@
       el.exportFooterMeta.textContent = '分析中...';
       el.exportFooterEst.textContent = '';
 
+      state.pcm = null;
       state.rawFrames = [];
       state.events = [];
       state.selectedEventId = null;
+      state.auditionStopAt = null;
       state.waveformPeaks = [];
       state.duration = 0;
+      state.previewGain = 1.0;
       state.autoMutedByPreview = false;
       state.lastExportBlob = null;
       state.lastExportName = '';
@@ -2088,7 +2160,7 @@
         }
       });
 
-      return { pcm: rendered.getChannelData(0), duration };
+      return { pcm: new Float32Array(rendered.getChannelData(0)), duration };
     }
 
     function computeWaveformPeaks(pcm, bins = 1000) {
@@ -2099,6 +2171,29 @@
         const start = i * step;
         const end = Math.min(pcm.length, start + step);
         for (let j = start; j < end; j += 4) {
+          const v = Math.abs(pcm[j]);
+          if (v > maxAbs) maxAbs = v;
+        }
+        peaks[i] = maxAbs;
+      }
+      return peaks;
+    }
+
+    function computeLocalPeaks(startSec, endSec, bins = 160) {
+      const peaks = new Float32Array(bins);
+      if (!state.pcm || endSec <= startSec) return peaks;
+      const pcm = state.pcm;
+      const s0 = clamp(Math.floor(startSec * SR), 0, pcm.length - 1);
+      const s1 = clamp(Math.ceil(endSec * SR), s0 + 1, pcm.length);
+      const span = s1 - s0;
+      const step = span / bins;
+
+      for (let i = 0; i < bins; i++) {
+        const a = s0 + Math.floor(i * step);
+        const b = Math.min(s1, Math.max(a + 1, s0 + Math.floor((i + 1) * step)));
+        let maxAbs = 0;
+        const stride = Math.max(1, Math.floor((b - a) / 24));
+        for (let j = a; j < b; j += stride) {
           const v = Math.abs(pcm[j]);
           if (v > maxAbs) maxAbs = v;
         }
@@ -2127,6 +2222,7 @@
         await new Promise((r) => setTimeout(r, 30));
 
         const { pcm, duration } = await extract16kMonoPCM(state.mediaFile);
+        state.pcm = pcm;
         state.duration = duration;
         el.durTimeText.textContent = fmtTime(duration);
         state.waveformPeaks = computeWaveformPeaks(pcm, 1000);
@@ -2212,7 +2308,7 @@
       }
     }
 
-    // ========= 7. 合併事件與時間區間正規化 =========
+    // ========= 7. 合併事件與各段淡入／淡出時間正規化 =========
     function extractUnifiedEvents(preserveEdits = true) {
       const prevEvents = preserveEdits ? state.events : [];
       const th = state.threshold;
@@ -2256,34 +2352,48 @@
         .map((ev, idx) => {
           const origStart = Math.max(0, ev.rawStart - 0.30);
           const origEnd = Math.min(dur, ev.rawEnd + 0.30);
+          const winStart = Math.max(0, origStart - MINI_CONTEXT_PAD);
+          const winEnd = Math.min(dur, origEnd + MINI_CONTEXT_PAD);
           const matched = prevEvents.find((p) => Math.abs(p.peakTime - ev.peakTime) <= 0.45);
           return {
             id: idx + 1,
             origStart,
             origEnd,
-            startTime: matched ? Math.max(0, Math.min(dur, matched.startTime)) : origStart,
-            endTime: matched ? Math.max(0, Math.min(dur, matched.endTime)) : origEnd,
+            winStart,
+            winEnd,
+            startTime: matched ? clamp(matched.startTime, winStart, winEnd - 0.1) : origStart,
+            endTime: matched ? clamp(matched.endTime, winStart + 0.1, winEnd) : origEnd,
             peakTime: ev.peakTime,
             peakProb: ev.peakProb,
             hitCount: ev.hitCount,
             action: matched ? matched.action : 'keep',
+            fadeOutMs: matched ? matched.fadeOutMs : DEFAULT_FADE_MS,
+            fadeInMs: matched ? matched.fadeInMs : DEFAULT_FADE_MS,
           };
         });
     }
 
-    function mergeIntervals(intervals, maxDur, mergeGap = 0.01) {
-      const valid = intervals
-        .map(([s, e]) => [Math.max(0, Math.min(maxDur, s)), Math.max(0, Math.min(maxDur, e))])
-        .filter(([s, e]) => e > s + 0.005)
-        .sort((a, b) => a[0] - b[0]);
+    function mergeFadeIntervals(items, maxDur, mergeGap = 0.01) {
+      const valid = items
+        .map((it) => ({
+          start: clamp(it.start, 0, maxDur),
+          end: clamp(it.end, 0, maxDur),
+          fadeOutMs: Math.max(0, it.fadeOutMs || 0),
+          fadeInMs: Math.max(0, it.fadeInMs || 0),
+        }))
+        .filter((it) => it.end > it.start + 0.005)
+        .sort((a, b) => a.start - b.start);
 
       const merged = [];
-      for (const [s, e] of valid) {
+      for (const curr of valid) {
         const last = merged[merged.length - 1];
-        if (last && s <= last[1] + mergeGap) {
-          last[1] = Math.max(last[1], e);
+        if (last && curr.start <= last.end + mergeGap) {
+          if (curr.end > last.end) {
+            last.end = curr.end;
+            last.fadeInMs = curr.fadeInMs;
+          }
         } else {
-          merged.push([s, e]);
+          merged.push({ ...curr });
         }
       }
       return merged;
@@ -2293,23 +2403,42 @@
       const cutRaw = [];
       const muteRaw = [];
       for (const ev of state.events) {
-        if (ev.action === 'cut') cutRaw.push([ev.startTime, ev.endTime]);
-        else if (ev.action === 'mute') muteRaw.push([ev.startTime, ev.endTime]);
+        const entry = {
+          start: ev.startTime,
+          end: ev.endTime,
+          fadeOutMs: ev.fadeOutMs,
+          fadeInMs: ev.fadeInMs,
+        };
+        if (ev.action === 'cut') cutRaw.push(entry);
+        else if (ev.action === 'mute') muteRaw.push(entry);
       }
 
-      const cuts = mergeIntervals(cutRaw, duration, 0.01);
-      const mutes = mergeIntervals(muteRaw, duration, 0.01);
+      const cuts = mergeFadeIntervals(cutRaw, duration, 0.01);
+      const mutes = mergeFadeIntervals(muteRaw, duration, 0.01);
 
       const kept = [];
       let cursor = 0;
-      for (const [cs, ce] of cuts) {
-        if (cs > cursor + 0.02) {
-          kept.push({ origStart: cursor, origEnd: cs });
+      let prevCutFadeInMs = 0;
+
+      for (const c of cuts) {
+        if (c.start > cursor + 0.02) {
+          kept.push({
+            origStart: cursor,
+            origEnd: c.start,
+            fadeInMs: prevCutFadeInMs,
+            fadeOutMs: c.fadeOutMs,
+          });
         }
-        cursor = Math.max(cursor, ce);
+        cursor = Math.max(cursor, c.end);
+        prevCutFadeInMs = c.fadeInMs;
       }
       if (duration > cursor + 0.02) {
-        kept.push({ origStart: cursor, origEnd: duration });
+        kept.push({
+          origStart: cursor,
+          origEnd: duration,
+          fadeInMs: prevCutFadeInMs,
+          fadeOutMs: 0,
+        });
       }
 
       let outCursor = 0;
@@ -2339,6 +2468,31 @@
       renderHotspotChart();
       updateQuickEditBar();
       drawTimeline();
+      requestAnimationFrame(() => drawActiveMiniWaveform());
+    }
+
+    // 拖曳聲波或淡入淡出滑桿時，不重建清單 DOM 以維持 60fps 順滑手感
+    function syncEditedEventLightweight(ev) {
+      const card = el.fillerList.querySelector(`.filler-card[data-id="${ev.id}"]`);
+      if (card) {
+        card.dataset.start = ev.startTime;
+        card.dataset.end = ev.endTime;
+        const spanSec = Math.max(0.1, ev.endTime - ev.startTime).toFixed(2);
+        const timeEl = card.querySelector('.fc-time');
+        const subEl = card.querySelector('.fc-sub');
+        const foEl = card.querySelector('.fade-out-val');
+        const fiEl = card.querySelector('.fade-in-val');
+        if (timeEl) timeEl.textContent = `${fmtTime(ev.startTime)} – ${fmtTime(ev.endTime)}`;
+        if (subEl) subEl.textContent = `選取 ${spanSec} 秒・淡出 ${ev.fadeOutMs}ms / 淡入 ${ev.fadeInMs}ms`;
+        if (foEl) foEl.textContent = `${ev.fadeOutMs} ms`;
+        if (fiEl) fiEl.textContent = `${ev.fadeInMs} ms`;
+      }
+      renderKPIs();
+      renderEditSummary();
+      renderExportFooter();
+      updateQuickEditBar();
+      drawTimeline();
+      drawActiveMiniWaveform();
     }
 
     // ========= 8. 單點修改操作 =========
@@ -2351,10 +2505,13 @@
       renderFillerList();
       updateQuickEditBar();
       drawTimeline();
-      if (scrollCardIntoView && id !== null) {
-        const card = el.fillerList.querySelector(`.filler-card[data-id="${id}"]`);
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      requestAnimationFrame(() => {
+        drawActiveMiniWaveform();
+        if (scrollCardIntoView && id !== null) {
+          const card = el.fillerList.querySelector(`.filler-card[data-id="${id}"]`);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
     }
 
     function setEventAction(id, action) {
@@ -2365,39 +2522,385 @@
       refreshAllUI();
     }
 
-    function adjustEventBound(id, which, delta) {
-      const ev = getEventById(id);
-      if (!ev) return;
-      const dur = state.duration || el.mediaPlayer.duration || 0;
-      const minLen = 0.15;
-      if (which === 'start') {
-        ev.startTime = Math.max(0, Math.min(ev.endTime - minLen, +(ev.startTime + delta).toFixed(2)));
-      } else {
-        ev.endTime = Math.min(dur, Math.max(ev.startTime + minLen, +(ev.endTime + delta).toFixed(2)));
-      }
-      refreshAllUI();
-    }
-
     function resetEventBounds(id) {
       const ev = getEventById(id);
       if (!ev) return;
       ev.startTime = ev.origStart;
       ev.endTime = ev.origEnd;
+      ev.fadeOutMs = DEFAULT_FADE_MS;
+      ev.fadeInMs = DEFAULT_FADE_MS;
       refreshAllUI();
     }
 
-    function auditionEvent(id) {
+    function auditionEvent(id, fromSec = null) {
       const ev = getEventById(id);
       if (!ev) return;
       if (!state.previewEdits) {
         state.previewEdits = true;
         updatePreviewToggleUI();
       }
-      const lead = ev.action === 'keep' ? state.preroll : 1.0;
-      seekAndPlay(Math.max(0, ev.startTime - lead));
+      const startAt = fromSec !== null ? clamp(fromSec, ev.winStart, ev.winEnd - 0.05) : ev.winStart;
+      state.auditionStopAt = ev.winEnd;
+      el.mediaPlayer.currentTime = startAt;
+      el.mediaPlayer.play().catch(() => {});
+      updateMiniProgressUI();
     }
 
-    // ========= 9. KPI、編輯統計、匯出底欄、清單與圖表 =========
+    function toggleMiniPlay(id) {
+      const ev = getEventById(id);
+      if (!ev) return;
+      const cur = el.mediaPlayer.currentTime;
+      const playingInWindow = !el.mediaPlayer.paused && cur >= ev.winStart - 0.05 && cur <= ev.winEnd + 0.05;
+      if (playingInWindow) {
+        state.auditionStopAt = null;
+        el.mediaPlayer.pause();
+      } else {
+        auditionEvent(id);
+      }
+    }
+
+    // ========= 9. 局部高解析聲波繪製與拖曳互動 =========
+    function getActiveMiniElements() {
+      if (state.selectedEventId === null) return null;
+      const ev = getEventById(state.selectedEventId);
+      if (!ev) return null;
+      const card = el.fillerList.querySelector(`.filler-card[data-id="${ev.id}"]`);
+      if (!card) return null;
+      const canvas = card.querySelector('.mini-wave-canvas');
+      if (!canvas) return null;
+      return { ev, card, canvas };
+    }
+
+    function getActionColors(action) {
+      if (action === 'mute') {
+        return { fill: 'rgba(56, 189, 248, 0.25)', solid: '#38bdf8', slope: 'rgba(56, 189, 248, 0.28)' };
+      }
+      if (action === 'cut') {
+        return { fill: 'rgba(244, 63, 94, 0.26)', solid: '#f43f5e', slope: 'rgba(244, 63, 94, 0.28)' };
+      }
+      return { fill: 'rgba(255, 94, 58, 0.26)', solid: '#ff5e3a', slope: 'rgba(255, 94, 58, 0.24)' };
+    }
+
+    function drawActiveMiniWaveform() {
+      const active = getActiveMiniElements();
+      if (!active) return;
+      const { ev, canvas } = active;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = rect.width;
+      const H = rect.height;
+      const padTop = 16;
+      const waveH = H - padTop - 4;
+      const midY = padTop + waveH / 2;
+      const winStart = ev.winStart;
+      const winEnd = Math.max(ev.winStart + 0.5, ev.winEnd);
+      const winSpan = winEnd - winStart;
+      const timeToX = (t) => clamp(((t - winStart) / winSpan) * W, 0, W);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 頂部極細時間列
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.fillRect(0, 0, W, padTop);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(fmtTime(winStart), 6, 11);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmtTime(winEnd), W - 6, 11);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`${fmtTime(ev.startTime)} – ${fmtTime(ev.endTime)}`, W / 2, 11);
+
+      // 中央基準線
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(W, midY);
+      ctx.stroke();
+
+      // 繪製局部高解析聲波
+      const bins = Math.max(80, Math.min(220, Math.floor(W / 2.2)));
+      const peaks = computeLocalPeaks(winStart, winEnd, bins);
+      const barW = W / bins;
+      const x1 = timeToX(ev.startTime);
+      const x2 = timeToX(ev.endTime);
+      const colors = getActionColors(ev.action);
+
+      for (let i = 0; i < bins; i++) {
+        const bx = i * barW;
+        const amp = Math.min(1, peaks[i] * 1.7);
+        const barH = Math.max(2, amp * (waveH * 0.86));
+        const inSel = bx + barW >= x1 && bx <= x2;
+        ctx.fillStyle = inSel ? (ev.action === 'mute' ? '#7dd3fc' : (ev.action === 'cut' ? '#fda4af' : '#ffad99')) : '#475569';
+        ctx.fillRect(bx, midY - barH / 2, Math.max(1, barW - 0.8), barH);
+      }
+
+      // 淡出 / 淡入斜坡視覺化（畫在選區左右外側）
+      const foSec = (ev.fadeOutMs || 0) / 1000;
+      const fiSec = (ev.fadeInMs || 0) / 1000;
+      if (foSec > 0) {
+        const fx1 = timeToX(ev.startTime - foSec);
+        ctx.fillStyle = colors.slope;
+        ctx.beginPath();
+        ctx.moveTo(fx1, padTop);
+        ctx.lineTo(x1, H);
+        ctx.lineTo(x1, padTop);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = colors.solid;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        ctx.moveTo(fx1, padTop + 2);
+        ctx.lineTo(x1, H - 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (fiSec > 0) {
+        const fx2 = timeToX(ev.endTime + fiSec);
+        ctx.fillStyle = colors.slope;
+        ctx.beginPath();
+        ctx.moveTo(x2, padTop);
+        ctx.lineTo(x2, H);
+        ctx.lineTo(fx2, padTop);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = colors.solid;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        ctx.moveTo(x2, H - 2);
+        ctx.lineTo(fx2, padTop + 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 選取範圍主遮罩
+      const selW = Math.max(4, x2 - x1);
+      ctx.fillStyle = colors.fill;
+      ctx.fillRect(x1, padTop, selW, H - padTop);
+
+      if (ev.action === 'cut') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x1, padTop, selW, H - padTop);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.5)';
+        ctx.lineWidth = 1.2;
+        for (let d = -H; d < selW + H; d += 9) {
+          ctx.beginPath();
+          ctx.moveTo(x1 + d, padTop);
+          ctx.lineTo(x1 + d - (H - padTop) * 0.55, H);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (ev.action === 'mute') {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x1, midY);
+        ctx.lineTo(x2, midY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 選區上下細框線
+      ctx.fillStyle = colors.solid;
+      ctx.fillRect(x1, padTop, selW, 3);
+      ctx.fillRect(x1, H - 3, selW, 3);
+
+      // 左右拖曳拉桿（醒目膠囊手把）
+      const drawHandle = (hx) => {
+        const handleW = 10;
+        const rx = clamp(hx - handleW / 2, 1, W - handleW - 1);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(rx, padTop + 2, handleW, H - padTop - 4, 4);
+        ctx.fill();
+
+        // 手把中央兩條防滑紋
+        ctx.fillStyle = colors.solid;
+        const cy = padTop + (H - padTop) / 2;
+        ctx.fillRect(rx + 2.5, cy - 8, 1.8, 16);
+        ctx.fillRect(rx + 5.7, cy - 8, 1.8, 16);
+      };
+      drawHandle(x1);
+      drawHandle(x2);
+
+      // 局部播放線 Playhead
+      const cur = el.mediaPlayer.currentTime;
+      if (cur >= winStart && cur <= winEnd) {
+        const px = timeToX(cur);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, padTop);
+        ctx.lineTo(px, H);
+        ctx.stroke();
+
+        ctx.fillStyle = '#a5b4fc';
+        ctx.beginPath();
+        ctx.moveTo(px - 4.5, padTop);
+        ctx.lineTo(px + 4.5, padTop);
+        ctx.lineTo(px, padTop + 6);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      updateMiniProgressUI();
+    }
+
+    function updateMiniProgressUI() {
+      const active = getActiveMiniElements();
+      if (!active) return;
+      const { ev, card } = active;
+      const winSpan = Math.max(0.5, ev.winEnd - ev.winStart);
+      const cur = el.mediaPlayer.currentTime;
+      const pct = clamp(((cur - ev.winStart) / winSpan) * 100, 0, 100);
+      const zLeft = clamp(((ev.startTime - ev.winStart) / winSpan) * 100, 0, 100);
+      const zWidth = clamp(((ev.endTime - ev.startTime) / winSpan) * 100, 1, 100 - zLeft);
+      const colors = getActionColors(ev.action);
+
+      const fillEl = card.querySelector('.mini-prog-fill');
+      const thumbEl = card.querySelector('.mini-prog-thumb');
+      const zoneEl = card.querySelector('.mini-prog-zone');
+      const timeEl = card.querySelector('.mini-time-readout');
+      const playBtn = card.querySelector('.mini-play-btn');
+
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (thumbEl) thumbEl.style.left = `${pct}%`;
+      if (zoneEl) {
+        zoneEl.style.left = `${zLeft}%`;
+        zoneEl.style.width = `${zWidth}%`;
+        zoneEl.style.background = colors.solid;
+      }
+      if (timeEl) {
+        const shown = cur >= ev.winStart && cur <= ev.winEnd ? cur : ev.winStart;
+        timeEl.textContent = fmtTime(shown);
+      }
+      if (playBtn) {
+        const playingInWin = !el.mediaPlayer.paused && cur >= ev.winStart - 0.05 && cur <= ev.winEnd + 0.05;
+        playBtn.textContent = playingInWin ? '⏸ 暫停' : '▶ 試聽';
+      }
+    }
+
+    // 局部聲波 Pointer Events 拖曳事件委派
+    el.fillerList.addEventListener('pointerdown', (e) => {
+      const canvas = e.target.closest('.mini-wave-canvas');
+      if (!canvas) return;
+      const ev = getEventById(parseInt(canvas.dataset.id, 10));
+      if (!ev) return;
+
+      e.stopPropagation();
+      const rect = canvas.getBoundingClientRect();
+      const winSpan = Math.max(0.5, ev.winEnd - ev.winStart);
+      const x = e.clientX - rect.left;
+      const clickTime = clamp(ev.winStart + (x / rect.width) * winSpan, ev.winStart, ev.winEnd);
+      const x1 = ((ev.startTime - ev.winStart) / winSpan) * rect.width;
+      const x2 = ((ev.endTime - ev.winStart) / winSpan) * rect.width;
+
+      const distStart = Math.abs(x - x1);
+      const distEnd = Math.abs(x - x2);
+      const hitTol = 18;
+
+      let mode = 'seek';
+      if (distStart <= hitTol && distStart <= distEnd) mode = 'start';
+      else if (distEnd <= hitTol) mode = 'end';
+      else if (x > x1 && x < x2) mode = 'move';
+
+      state.miniDrag = {
+        evId: ev.id,
+        canvas,
+        mode,
+        startX: e.clientX,
+        moved: false,
+        origStart: ev.startTime,
+        origEnd: ev.endTime,
+        clickTime,
+      };
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    el.fillerList.addEventListener('pointermove', (e) => {
+      if (!state.miniDrag) {
+        // 滑鼠懸停樣式回饋
+        const canvas = e.target.closest('.mini-wave-canvas');
+        if (!canvas) return;
+        const ev = getEventById(parseInt(canvas.dataset.id, 10));
+        if (!ev) return;
+        const rect = canvas.getBoundingClientRect();
+        const winSpan = Math.max(0.5, ev.winEnd - ev.winStart);
+        const x = e.clientX - rect.left;
+        const x1 = ((ev.startTime - ev.winStart) / winSpan) * rect.width;
+        const x2 = ((ev.endTime - ev.winStart) / winSpan) * rect.width;
+        if (Math.abs(x - x1) <= 14 || Math.abs(x - x2) <= 14) canvas.style.cursor = 'ew-resize';
+        else if (x > x1 && x < x2) canvas.style.cursor = 'grab';
+        else canvas.style.cursor = 'pointer';
+        return;
+      }
+
+      const d = state.miniDrag;
+      const ev = getEventById(d.evId);
+      if (!ev) return;
+
+      const dx = e.clientX - d.startX;
+      if (Math.abs(dx) > 3) d.moved = true;
+
+      const rect = d.canvas.getBoundingClientRect();
+      const winSpan = Math.max(0.5, ev.winEnd - ev.winStart);
+      const curTime = clamp(ev.winStart + ((e.clientX - rect.left) / rect.width) * winSpan, ev.winStart, ev.winEnd);
+      const minLen = 0.1;
+
+      if (d.mode === 'start') {
+        ev.startTime = +clamp(curTime, ev.winStart, ev.endTime - minLen).toFixed(2);
+        syncEditedEventLightweight(ev);
+      } else if (d.mode === 'end') {
+        ev.endTime = +clamp(curTime, ev.startTime + minLen, ev.winEnd).toFixed(2);
+        syncEditedEventLightweight(ev);
+      } else if (d.mode === 'move' && d.moved) {
+        const dt = (dx / rect.width) * winSpan;
+        const span = d.origEnd - d.origStart;
+        const newStart = clamp(d.origStart + dt, ev.winStart, ev.winEnd - span);
+        ev.startTime = +newStart.toFixed(2);
+        ev.endTime = +(newStart + span).toFixed(2);
+        syncEditedEventLightweight(ev);
+      }
+    });
+
+    function finishMiniDrag(e) {
+      if (!state.miniDrag) return;
+      const d = state.miniDrag;
+      state.miniDrag = null;
+      try { d.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      const ev = getEventById(d.evId);
+      if (!ev) return;
+
+      // 若只是輕點聲波（沒拖曳拉桿），直接跳到點擊時間試聽
+      if (!d.moved && (d.mode === 'seek' || d.mode === 'move')) {
+        auditionEvent(ev.id, d.clickTime);
+      }
+    }
+
+    el.fillerList.addEventListener('pointerup', finishMiniDrag);
+    el.fillerList.addEventListener('pointercancel', finishMiniDrag);
+
+    // ========= 10. KPI、編輯統計、匯出底欄、清單與圖表 =========
     function renderKPIs() {
       const total = state.events.length;
       const editedCnt = state.events.filter((e) => e.action === 'cut' || e.action === 'mute').length;
@@ -2456,20 +2959,20 @@
 
       el.fillerList.innerHTML = state.events.map((ev) => {
         const isSel = ev.id === state.selectedEventId;
-        const spanSec = Math.max(0.15, ev.endTime - ev.startTime).toFixed(1);
+        const spanSec = Math.max(0.1, ev.endTime - ev.startTime).toFixed(2);
         const actCls = ev.action === 'mute' ? 'act-mute' : (ev.action === 'cut' ? 'act-cut' : '');
 
         return `
           <div class="filler-card ${actCls} ${isSel ? 'selected' : ''}" data-id="${ev.id}" data-start="${ev.startTime}" data-end="${ev.endTime}">
-            <div class="fc-top">
+            <div class="fc-top" data-toggle-card="${ev.id}">
               <div class="fc-left">
                 <div class="fc-idx">${ev.id}</div>
                 <div>
                   <div class="fc-time">${fmtTime(ev.startTime)} – ${fmtTime(ev.endTime)}</div>
-                  <div class="fc-sub">長度 ${spanSec} 秒・點擊卡片展開微調</div>
+                  <div class="fc-sub">選取 ${spanSec} 秒・淡出 ${ev.fadeOutMs}ms / 淡入 ${ev.fadeInMs}ms</div>
                 </div>
               </div>
-              <span style="font-size:0.74rem;color:var(--text-muted);">${isSel ? '▲ 收合' : '▼ 微調'}</span>
+              <span style="font-size:0.74rem;color:var(--text-muted);">${isSel ? '▲ 收合' : '▼ 聲波微調'}</span>
             </div>
 
             <div class="action-seg">
@@ -2478,33 +2981,58 @@
               <button class="act-btn ${ev.action === 'cut' ? 'on-cut' : ''}" data-act="cut" data-id="${ev.id}">✂️ 剪掉</button>
             </div>
 
-            <div class="trim-box">
-              <div class="trim-row">
-                <span>開始時間</span>
-                <div class="trim-stepper">
-                  <button class="step-btn" data-trim="start" data-delta="-0.1" data-id="${ev.id}">-0.1s</button>
-                  <span class="trim-val">${fmtTime(ev.startTime)}</span>
-                  <button class="step-btn" data-trim="start" data-delta="0.1" data-id="${ev.id}">+0.1s</button>
+            ${isSel ? `
+              <div class="trim-box">
+                <div class="mini-wave-head">
+                  <span>拖曳白色拉桿調整範圍（含前後 1.8 秒）</span>
+                  <button class="mini-reset-link" data-reset-bound="${ev.id}">↺ 還原</button>
+                </div>
+
+                <div class="mini-wave-shell">
+                  <canvas class="mini-wave-canvas" data-id="${ev.id}"></canvas>
+                </div>
+
+                <div class="mini-player-row">
+                  <button class="mini-play-btn" data-mini-play="${ev.id}">▶ 試聽</button>
+                  <div class="mini-prog-track" data-mini-scrub="${ev.id}">
+                    <div class="mini-prog-rail">
+                      <div class="mini-prog-zone"></div>
+                      <div class="mini-prog-fill"></div>
+                    </div>
+                    <div class="mini-prog-thumb"></div>
+                  </div>
+                  <span class="mini-time-readout">${fmtTime(ev.winStart)}</span>
+                </div>
+
+                <div class="fade-grid">
+                  <div class="fade-item">
+                    <div class="fade-label-row">
+                      <span>前段淡出</span>
+                      <span class="fade-val fade-out-val">${ev.fadeOutMs} ms</span>
+                    </div>
+                    <input type="range" class="fade-slider" data-fade="out" data-id="${ev.id}" min="0" max="150" step="5" value="${ev.fadeOutMs}" />
+                  </div>
+                  <div class="fade-item">
+                    <div class="fade-label-row">
+                      <span>後段淡入</span>
+                      <span class="fade-val fade-in-val">${ev.fadeInMs} ms</span>
+                    </div>
+                    <input type="range" class="fade-slider" data-fade="in" data-id="${ev.id}" min="0" max="150" step="5" value="${ev.fadeInMs}" />
+                  </div>
+                </div>
+                <div class="fade-hint">
+                  ${ev.action === 'keep'
+                    ? '提示：先點上方「🔇 消音」或「✂️ 剪掉」，這組淡出／淡入就會生效。'
+                    : '聲波左右虛線斜坡即為此段的平滑淡出／淡入過渡，設 0 ms 為直接硬切。'}
                 </div>
               </div>
-              <div class="trim-row">
-                <span>結束時間</span>
-                <div class="trim-stepper">
-                  <button class="step-btn" data-trim="end" data-delta="-0.1" data-id="${ev.id}">-0.1s</button>
-                  <span class="trim-val">${fmtTime(ev.endTime)}</span>
-                  <button class="step-btn" data-trim="end" data-delta="0.1" data-id="${ev.id}">+0.1s</button>
-                </div>
-              </div>
-              <div class="trim-footer">
-                <button data-audition="${ev.id}">▶ 試聽這段效果</button>
-                <button class="secondary" data-reset-bound="${ev.id}">↺ 還原範圍</button>
-              </div>
-            </div>
+            ` : ''}
           </div>
         `;
       }).join('');
     }
 
+    // 清單內點擊事件委派
     el.fillerList.addEventListener('click', (e) => {
       const actBtn = e.target.closest('[data-act]');
       if (actBtn) {
@@ -2513,21 +3041,22 @@
         return;
       }
 
-      const stepBtn = e.target.closest('[data-trim]');
-      if (stepBtn) {
+      const miniPlayBtn = e.target.closest('[data-mini-play]');
+      if (miniPlayBtn) {
         e.stopPropagation();
-        adjustEventBound(
-          parseInt(stepBtn.dataset.id, 10),
-          stepBtn.dataset.trim,
-          parseFloat(stepBtn.dataset.delta)
-        );
+        toggleMiniPlay(parseInt(miniPlayBtn.dataset.miniPlay, 10));
         return;
       }
 
-      const audBtn = e.target.closest('[data-audition]');
-      if (audBtn) {
+      const scrubTrack = e.target.closest('[data-mini-scrub]');
+      if (scrubTrack) {
         e.stopPropagation();
-        auditionEvent(parseInt(audBtn.dataset.audition, 10));
+        const ev = getEventById(parseInt(scrubTrack.dataset.miniScrub, 10));
+        if (!ev) return;
+        const rect = scrubTrack.getBoundingClientRect();
+        const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+        const sec = ev.winStart + ratio * (ev.winEnd - ev.winStart);
+        auditionEvent(ev.id, sec);
         return;
       }
 
@@ -2538,15 +3067,34 @@
         return;
       }
 
-      const card = e.target.closest('.filler-card');
-      if (card) {
-        const id = parseInt(card.dataset.id, 10);
-        const ev = getEventById(id);
-        if (!ev) return;
+      // 點卡片標題區展開／收合，或點未選中的卡片本身展開
+      const topToggle = e.target.closest('[data-toggle-card]');
+      if (topToggle) {
+        const id = parseInt(topToggle.dataset.toggleCard, 10);
         const alreadySel = state.selectedEventId === id;
         selectEvent(alreadySel ? null : id, false);
-        seekAndPlay(Math.max(0, ev.startTime - state.preroll));
+        if (!alreadySel) auditionEvent(id);
+        return;
       }
+
+      const card = e.target.closest('.filler-card');
+      if (card && !card.classList.contains('selected')) {
+        const id = parseInt(card.dataset.id, 10);
+        selectEvent(id, false);
+        auditionEvent(id);
+      }
+    });
+
+    // 各別贅字的淡出／淡入滑桿即時更新
+    el.fillerList.addEventListener('input', (e) => {
+      const slider = e.target.closest('.fade-slider');
+      if (!slider) return;
+      const ev = getEventById(parseInt(slider.dataset.id, 10));
+      if (!ev) return;
+      const ms = parseInt(slider.value, 10) || 0;
+      if (slider.dataset.fade === 'out') ev.fadeOutMs = ms;
+      else ev.fadeInMs = ms;
+      syncEditedEventLightweight(ev);
     });
 
     el.resetAllEditsBtn.addEventListener('click', () => {
@@ -2632,12 +3180,13 @@
       }
     }
 
-    // ========= 10. 互動可縮放波形時間軸 =========
+    // ========= 11. 底部完整可縮放波形時間軸 =========
     function resizeAndDrawTimeline() {
       const containerW = el.timelineScroll.clientWidth || 300;
       const targetW = Math.max(containerW, Math.round(containerW * state.zoom));
       el.timelineInner.style.width = `${targetW}px`;
       drawTimeline();
+      drawActiveMiniWaveform();
     }
 
     function drawTimeline() {
@@ -2832,24 +3381,39 @@
       window.addEventListener('resize', resizeAndDrawTimeline);
     }
 
-    // ========= 11. 60fps 即時預覽引擎 =========
+    // ========= 12. 60fps 即時預覽引擎（含個別消音淡出／淡入與局部試聽停止） =========
     function startPlaybackLoop() {
       if (state.rafId) cancelAnimationFrame(state.rafId);
 
       const tick = () => {
         if (el.mediaPlayer.paused || el.mediaPlayer.ended) {
           state.rafId = null;
+          state.previewGain = 1.0;
           if (state.autoMutedByPreview) {
             state.autoMutedByPreview = false;
-            applyEffectiveAudioState();
           }
+          applyEffectiveAudioState();
+          drawActiveMiniWaveform();
           return;
         }
 
         const dur = state.duration || el.mediaPlayer.duration || 0;
         let cur = el.mediaPlayer.currentTime;
 
+        // 局部試聽播到尾端自動停住
+        if (state.auditionStopAt !== null && cur >= state.auditionStopAt) {
+          const stopPos = state.auditionStopAt;
+          state.auditionStopAt = null;
+          el.mediaPlayer.pause();
+          el.mediaPlayer.currentTime = stopPos;
+          el.curTimeText.textContent = fmtTime(stopPos);
+          drawTimeline();
+          drawActiveMiniWaveform();
+          return;
+        }
+
         if (state.previewEdits && state.events.length > 0) {
+          // 1. 檢查是否進入「剪掉」片段 -> 跳轉至結束點
           const nowMs = performance.now();
           let cutTarget = null;
           let guard = 0;
@@ -2877,21 +3441,44 @@
             }
           }
 
-          const inMute = state.events.some(
-            (ev) => ev.action === 'mute' && cur >= ev.startTime && cur < ev.endTime
-          );
-          if (inMute !== state.autoMutedByPreview) {
-            state.autoMutedByPreview = inMute;
-            applyEffectiveAudioState();
-            if (inMute) showPreviewToast('mute', '🔇 消音片段預覽中', 700);
+          // 2. 檢查是否位於「消音」片段或其個別淡出／淡入斜坡
+          let muteGain = 1.0;
+          let inMuteCore = false;
+          for (const ev of state.events) {
+            if (ev.action !== 'mute') continue;
+            const fo = (ev.fadeOutMs || 0) / 1000;
+            const fi = (ev.fadeInMs || 0) / 1000;
+            if (cur >= ev.startTime && cur < ev.endTime) {
+              muteGain = 0.0;
+              inMuteCore = true;
+              break;
+            } else if (fo > 0 && cur >= ev.startTime - fo && cur < ev.startTime) {
+              const t = (cur - (ev.startTime - fo)) / fo;
+              muteGain = Math.min(muteGain, 0.5 * (1 + Math.cos(Math.PI * t)));
+            } else if (fi > 0 && cur >= ev.endTime && cur < ev.endTime + fi) {
+              const t = (cur - ev.endTime) / fi;
+              muteGain = Math.min(muteGain, 0.5 * (1 - Math.cos(Math.PI * t)));
+            }
           }
-        } else if (state.autoMutedByPreview) {
-          state.autoMutedByPreview = false;
+
+          state.previewGain = muteGain;
+          const shouldAutoMute = muteGain <= 0.01;
+          if (shouldAutoMute !== state.autoMutedByPreview) {
+            state.autoMutedByPreview = shouldAutoMute;
+            if (inMuteCore) showPreviewToast('mute', '🔇 消音片段預覽中', 700);
+          }
           applyEffectiveAudioState();
+        } else {
+          if (state.autoMutedByPreview || state.previewGain !== 1.0) {
+            state.autoMutedByPreview = false;
+            state.previewGain = 1.0;
+            applyEffectiveAudioState();
+          }
         }
 
         el.curTimeText.textContent = fmtTime(cur);
         drawTimeline();
+        drawActiveMiniWaveform();
 
         if (state.zoom > 1 && dur > 0) {
           const totalW = el.timelineInner.clientWidth;
@@ -2908,20 +3495,23 @@
       state.rafId = requestAnimationFrame(tick);
     }
 
-    // ========= 12. 播放器控制 =========
+    // ========= 13. 播放器控制 =========
     function seekAndPlay(sec) {
+      state.auditionStopAt = null;
       const dur = state.duration || el.mediaPlayer.duration || 0;
-      el.mediaPlayer.currentTime = Math.max(0, Math.min(dur, sec));
+      el.mediaPlayer.currentTime = clamp(sec, 0, dur);
       el.mediaPlayer.play().catch(() => {});
     }
 
     function seekDelta(deltaSec) {
+      state.auditionStopAt = null;
       const dur = state.duration || el.mediaPlayer.duration || 0;
       if (dur <= 0) return;
-      const next = Math.max(0, Math.min(dur, el.mediaPlayer.currentTime + deltaSec));
+      const next = clamp(el.mediaPlayer.currentTime + deltaSec, 0, dur);
       el.mediaPlayer.currentTime = next;
       el.curTimeText.textContent = fmtTime(next);
       drawTimeline();
+      drawActiveMiniWaveform();
     }
 
     function updateVolumeUI() {
@@ -2941,8 +3531,9 @@
     el.previewToggleBtn.addEventListener('click', (e) => {
       e.currentTarget.blur();
       state.previewEdits = !state.previewEdits;
-      if (!state.previewEdits && state.autoMutedByPreview) {
+      if (!state.previewEdits) {
         state.autoMutedByPreview = false;
+        state.previewGain = 1.0;
         applyEffectiveAudioState();
       }
       updatePreviewToggleUI();
@@ -2950,6 +3541,7 @@
 
     el.playPauseBtn.addEventListener('click', (e) => {
       e.currentTarget.blur();
+      state.auditionStopAt = null;
       if (el.mediaPlayer.paused) el.mediaPlayer.play().catch(() => {});
       else el.mediaPlayer.pause();
     });
@@ -3021,23 +3613,25 @@
     el.mediaPlayer.addEventListener('play', () => {
       el.playPauseBtn.textContent = '⏸';
       el.audioVisual.classList.add('playing');
+      updateMiniProgressUI();
       startPlaybackLoop();
     });
     el.mediaPlayer.addEventListener('pause', () => {
       el.playPauseBtn.textContent = '▶';
       el.audioVisual.classList.remove('playing');
-      if (state.autoMutedByPreview) {
-        state.autoMutedByPreview = false;
-        applyEffectiveAudioState();
-      }
+      state.previewGain = 1.0;
+      state.autoMutedByPreview = false;
+      applyEffectiveAudioState();
+      updateMiniProgressUI();
     });
     el.mediaPlayer.addEventListener('ended', () => {
       el.playPauseBtn.textContent = '▶';
       el.audioVisual.classList.remove('playing');
-      if (state.autoMutedByPreview) {
-        state.autoMutedByPreview = false;
-        applyEffectiveAudioState();
-      }
+      state.auditionStopAt = null;
+      state.previewGain = 1.0;
+      state.autoMutedByPreview = false;
+      applyEffectiveAudioState();
+      updateMiniProgressUI();
     });
     el.mediaPlayer.addEventListener('loadedmetadata', () => {
       if (!state.duration && isFinite(el.mediaPlayer.duration)) {
@@ -3050,6 +3644,7 @@
       if (el.mediaPlayer.paused) {
         el.curTimeText.textContent = fmtTime(cur);
         drawTimeline();
+        drawActiveMiniWaveform();
       }
       el.fillerList.querySelectorAll('.filler-card').forEach((card) => {
         const s = parseFloat(card.dataset.start);
@@ -3058,7 +3653,7 @@
       });
     });
 
-    // ========= 13. 右側分頁、口語化進階設定與 CSV 匯出 =========
+    // ========= 14. 右側分頁、口語化進階設定與 CSV 匯出 =========
     document.querySelectorAll('.itab').forEach((tab) => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('.itab').forEach((t) => t.classList.remove('active'));
@@ -3129,7 +3724,7 @@
     el.exportCsvBtn.addEventListener('click', () => {
       if (!state.events.length) return;
       const actionMap = { keep: '保留', mute: '消音', cut: '剪掉' };
-      const rows = [['編號', '開始時間(秒)', '結束時間(秒)', '區段顯示', '處理方式']];
+      const rows = [['編號', '開始時間(秒)', '結束時間(秒)', '區段顯示', '處理方式', '前段淡出(ms)', '後段淡入(ms)']];
       for (const ev of state.events) {
         rows.push([
           ev.id,
@@ -3137,13 +3732,15 @@
           ev.endTime.toFixed(2),
           `${fmtTime(ev.startTime)} - ${fmtTime(ev.endTime)}`,
           actionMap[ev.action],
+          ev.fadeOutMs,
+          ev.fadeInMs,
         ]);
       }
       const csv = '\uFEFF' + rows.map((r) => r.join(',')).join('\n');
       triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `${getExportBaseName()}_時間表.csv`);
     });
 
-    // ========= 14. 第 3 階段：純瀏覽器音檔／影片匯出合成引擎 =========
+    // ========= 15. 純瀏覽器音檔／影片匯出合成（套用各段獨立淡出／淡入） =========
     function pickBestVideoMime() {
       if (typeof MediaRecorder === 'undefined') return null;
       const candidates = [
@@ -3189,10 +3786,9 @@
       } else {
         el.exportSummaryBox.innerHTML =
           `原始長度 <strong>${fmtShort(state.duration)}</strong> → 預計輸出 <strong>${fmtShort(edits.totalOutDuration)}</strong><br/>` +
-          `將套用：<strong>剪掉 ${cutCnt} 處</strong>（節省 ${savedSec.toFixed(1)} 秒）、<strong>消音 ${muteCnt} 處</strong>`;
+          `將依各段個別設定套用：<strong>剪掉 ${cutCnt} 處</strong>（省 ${savedSec.toFixed(1)} 秒）、<strong>消音 ${muteCnt} 處</strong>（含各段淡出／淡入）`;
       }
 
-      // 預設模式：影片檔預設推薦影片，純音訊預設音檔
       state.exportMode = state.isAudioOnly ? 'audio' : 'video';
       const mimeInfo = pickBestVideoMime();
       if (!state.isAudioOnly && (!mimeInfo || typeof HTMLCanvasElement.prototype.captureStream !== 'function')) {
@@ -3213,7 +3809,7 @@
     }
 
     function setExportProgress(pct, label, timeLeftSec = null) {
-      const p = Math.max(0, Math.min(100, Math.round(pct)));
+      const p = clamp(Math.round(pct), 0, 100);
       el.exportStageLabel.textContent = label;
       el.exportPctText.textContent = `${p}%`;
       el.exportBarFill.style.width = `${p}%`;
@@ -3234,19 +3830,18 @@
       triggerDownload(blob, filename);
     }
 
-    // 核心音訊裁切＋淡入淡出防爆音合成（維持原始高採樣率與聲道數）
-    function buildEditedAudioBuffer(audioCtx, srcBuffer, edits, fadeMs = 20) {
+    // 依每個贅字個別設定的 fadeOutMs / fadeInMs 合成音軌
+    function buildEditedAudioBuffer(audioCtx, srcBuffer, edits) {
       const sr = srcBuffer.sampleRate;
       const srcLen = srcBuffer.length;
       const chCount = srcBuffer.numberOfChannels;
-      const fadeFrames = Math.max(0, Math.round((fadeMs / 1000) * sr));
 
       const keptWithFrames = [];
       let totalOutFrames = 0;
 
       for (const seg of edits.kept) {
-        const inStart = Math.max(0, Math.min(srcLen, Math.round(seg.origStart * sr)));
-        const inEnd = Math.max(inStart, Math.min(srcLen, Math.round(seg.origEnd * sr)));
+        const inStart = clamp(Math.round(seg.origStart * sr), 0, srcLen);
+        const inEnd = clamp(Math.round(seg.origEnd * sr), inStart, srcLen);
         const segLen = inEnd - inStart;
         if (segLen <= 0) continue;
         keptWithFrames.push({
@@ -3264,10 +3859,12 @@
       }
 
       const outBuffer = audioCtx.createBuffer(chCount, totalOutFrames, sr);
-      const muteRanges = edits.mutes.map(([ms, me]) => [
-        Math.max(0, Math.round(ms * sr)),
-        Math.min(srcLen, Math.round(me * sr)),
-      ]);
+      const muteRanges = edits.mutes.map((m) => ({
+        mStart: clamp(Math.round(m.start * sr), 0, srcLen),
+        mEnd: clamp(Math.round(m.end * sr), 0, srcLen),
+        foFrames: Math.max(0, Math.round((m.fadeOutMs / 1000) * sr)),
+        fiFrames: Math.max(0, Math.round((m.fadeInMs / 1000) * sr)),
+      }));
 
       for (let ch = 0; ch < chCount; ch++) {
         const srcData = srcBuffer.getChannelData(ch);
@@ -3279,10 +3876,10 @@
 
           outData.set(srcData.subarray(inStart, inEnd), outFrameStart);
 
-          // 消音區段：平滑淡出 -> 靜音 -> 平滑淡入
-          for (const [mStart, mEnd] of muteRanges) {
-            const zoneStart = mStart - fadeFrames;
-            const zoneEnd = mEnd + fadeFrames;
+          // 各別消音區段：套用該段專屬的 fadeOutMs / fadeInMs
+          for (const { mStart, mEnd, foFrames, fiFrames } of muteRanges) {
+            const zoneStart = mStart - foFrames;
+            const zoneEnd = mEnd + fiFrames;
             if (zoneEnd <= inStart || zoneStart >= inEnd) continue;
 
             const loopStart = Math.max(inStart, zoneStart);
@@ -3291,32 +3888,32 @@
               let gain = 1.0;
               if (idx >= mStart && idx < mEnd) {
                 gain = 0.0;
-              } else if (idx < mStart && fadeFrames > 0) {
-                const t = (idx - zoneStart) / fadeFrames;
+              } else if (idx < mStart && foFrames > 0) {
+                const t = (idx - zoneStart) / foFrames;
                 gain = 0.5 * (1 + Math.cos(Math.PI * t));
-              } else if (idx >= mEnd && fadeFrames > 0) {
-                const t = (idx - mEnd) / fadeFrames;
+              } else if (idx >= mEnd && fiFrames > 0) {
+                const t = (idx - mEnd) / fiFrames;
                 gain = 0.5 * (1 - Math.cos(Math.PI * t));
               }
               outData[outFrameStart + (idx - inStart)] *= gain;
             }
           }
 
-          // 剪接邊界：微淡入淡出防喀喀爆音
-          const localFade = Math.min(fadeFrames, Math.floor(segLen / 2));
-          if (localFade > 0) {
-            if (si > 0) {
-              for (let k = 0; k < localFade; k++) {
-                const t = k / localFade;
-                outData[outFrameStart + k] *= 0.5 * (1 - Math.cos(Math.PI * t));
-              }
+          // 各別剪接邊界：前段結尾套用切入點的 fadeOutMs，後段開頭套用切出點的 fadeInMs
+          const headFade = Math.min(Math.round(((seg.fadeInMs || 0) / 1000) * sr), Math.floor(segLen / 2));
+          const tailFade = Math.min(Math.round(((seg.fadeOutMs || 0) / 1000) * sr), Math.floor(segLen / 2));
+
+          if (headFade > 0) {
+            for (let k = 0; k < headFade; k++) {
+              const t = k / headFade;
+              outData[outFrameStart + k] *= 0.5 * (1 - Math.cos(Math.PI * t));
             }
-            if (si < keptWithFrames.length - 1) {
-              const tailStart = outFrameStart + segLen - localFade;
-              for (let k = 0; k < localFade; k++) {
-                const t = k / localFade;
-                outData[tailStart + k] *= 0.5 * (1 + Math.cos(Math.PI * t));
-              }
+          }
+          if (tailFade > 0) {
+            const tailStart = outFrameStart + segLen - tailFade;
+            for (let k = 0; k < tailFade; k++) {
+              const t = k / tailFade;
+              outData[tailStart + k] *= 0.5 * (1 + Math.cos(Math.PI * t));
             }
           }
         }
@@ -3344,7 +3941,7 @@
       writeStr(8, 'WAVE');
       writeStr(12, 'fmt ');
       view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); // PCM
+      view.setUint16(20, 1, true);
       view.setUint16(22, chCount, true);
       view.setUint32(24, sr, true);
       view.setUint32(28, sr * blockAlign, true);
@@ -3399,7 +3996,7 @@
       }
     }
 
-    async function runAudioExport(fadeMs) {
+    async function runAudioExport() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const audioCtx = new AudioCtx();
       state.activeExportCtx = audioCtx;
@@ -3413,11 +4010,11 @@
       const srcBuffer = await decodeAudioCompat(audioCtx, rawBuf);
       if (state.exportAbort) return;
 
-      setExportProgress(48, '剪接並套用淡入淡出防爆音...');
+      setExportProgress(48, '套用各段修剪與淡出／淡入...');
       await new Promise((r) => setTimeout(r, 20));
 
       const edits = getNormalizedEdits(srcBuffer.duration);
-      const { outBuffer } = buildEditedAudioBuffer(audioCtx, srcBuffer, edits, fadeMs);
+      const { outBuffer } = buildEditedAudioBuffer(audioCtx, srcBuffer, edits);
       if (state.exportAbort) return;
 
       setExportProgress(80, '編碼輸出 WAV 檔案...');
@@ -3437,7 +4034,7 @@
 
     function waitSeek(video, targetTime) {
       return new Promise((resolve) => {
-        const clamped = Math.max(0, Math.min(Math.max(0, (video.duration || targetTime) - 0.01), targetTime));
+        const clamped = clamp(targetTime, 0, Math.max(0, (video.duration || targetTime) - 0.01));
         if (Math.abs(video.currentTime - clamped) < 0.02 && video.readyState >= 2) {
           resolve();
           return;
@@ -3472,7 +4069,7 @@
       });
     }
 
-    async function runVideoExport(fadeMs, quality) {
+    async function runVideoExport(quality) {
       const mimeInfo = pickBestVideoMime();
       if (!mimeInfo || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
         throw new Error('目前瀏覽器不支援網頁端合成影片，請改用「音檔 WAV」下載，或換用最新版 Chrome／Safari。');
@@ -3494,10 +4091,9 @@
       if (state.exportAbort) return;
 
       const edits = getNormalizedEdits(srcBuffer.duration);
-      const { outBuffer, keptWithFrames } = buildEditedAudioBuffer(audioCtx, srcBuffer, edits, fadeMs);
+      const { outBuffer, keptWithFrames } = buildEditedAudioBuffer(audioCtx, srcBuffer, edits);
       if (state.exportAbort) return;
 
-      // 建立獨立隱藏影片元素，避免干擾主播放器
       const expVid = document.createElement('video');
       state.activeExportVideo = expVid;
       expVid.muted = true;
@@ -3527,7 +4123,6 @@
         throw new Error('這個檔案沒有偵測到視訊畫面軌道，請改選「音檔 WAV」匯出。');
       }
 
-      // 輸出解析度（確保寬高皆為偶數，相容 MP4/H.264 編碼）
       const maxLongSide = quality === 'original' ? 1920 : 1280;
       const scale = Math.min(1, maxLongSide / Math.max(expVid.videoWidth, expVid.videoHeight));
       const outW = Math.max(2, Math.floor((expVid.videoWidth * scale) / 2) * 2);
@@ -3538,12 +4133,10 @@
       canvas.height = outH;
       const ctx = canvas.getContext('2d');
 
-      // 預先跳至第一段並畫出首幀，避免開頭黑畫面
       await waitSeek(expVid, keptWithFrames[0].origStart);
       ctx.drawImage(expVid, 0, 0, outW, outH);
       if (state.exportAbort) return;
 
-      // 建立合成串流（Canvas 畫面 + 已修剪防爆音音軌）
       const dest = audioCtx.createMediaStreamDestination();
       const keepAliveGain = audioCtx.createGain();
       keepAliveGain.gain.value = 0;
@@ -3587,7 +4180,6 @@
         const segDurSec = seg.segLen / outBuffer.sampleRate;
 
         if (si > 0) {
-          // 切換剪接點時暫停錄影，等畫面定位完成再同步恢復，徹底避免影音累積不同步
           if (recorder.state === 'recording') {
             try { recorder.pause(); } catch (_) {}
           }
@@ -3671,14 +4263,13 @@
       el.exportProgressPane.style.display = 'block';
       el.closeExportBtn.disabled = true;
 
-      const fadeMs = parseInt(el.fadeSelect.value, 10) || 0;
       const quality = el.qualitySelect.value;
 
       try {
         if (state.exportMode === 'video' && !state.isAudioOnly) {
-          await runVideoExport(fadeMs, quality);
+          await runVideoExport(quality);
         } else {
-          await runAudioExport(fadeMs);
+          await runAudioExport();
         }
       } catch (err) {
         if (!state.exportAbort) {
